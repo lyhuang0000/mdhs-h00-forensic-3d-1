@@ -121,11 +121,21 @@
         </div>
       </div>
 
+      <!-- 學生：學習單合成 PDF -->
+      <a href="./sheet_pdf.html" class="block rounded-2xl bg-slate-900/90 hover:bg-slate-800 border-l-4 border-l-emerald-400 border border-slate-800 p-4 no-underline shadow-lg">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-base font-black text-emerald-300">📄 學習單照片合成 PDF（第 4 節課末・用自己的手機）</div>
+            <div class="text-xs text-slate-300 mt-1">逐頁拍照 → 自動合成一份 10 MB 以下 PDF → 上傳因材網【資源 11】。照片只在手機內處理，不會上傳。</div>
+          </div>
+          <span class="text-emerald-300 font-bold text-sm shrink-0">開啟 →</span>
+        </div>
+      </a>
+
       <!-- 教師輔助快捷列 -->
-      <div class="grid grid-cols-3 gap-3 text-center text-xs font-bold">
+      <div class="grid grid-cols-2 gap-3 text-center text-xs font-bold">
         <a href="./class_slides_4lessons.html" target="_blank" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-sky-300 hover:bg-slate-800 no-underline">📊 16 頁互動簡報</a>
         <a href="./group_rotation_tool.html" target="_blank" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-emerald-300 hover:bg-slate-800 no-underline">🔄 四學輪轉工具</a>
-        <a href="https://lyhuangct-student-self-learning-maker.pages.dev/" target="_blank" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-amber-300 hover:bg-slate-800 no-underline">📑 學習歷程小站</a>
       </div>
     </div>
   </main>
@@ -269,7 +279,7 @@ const CASES = {
       {
         station: '第 1 案總結', phase: '論證', ws: '學習單 C-1、C-2',
         title: '兩案證據分類與五段式擬判詞',
-        roles: ['協助核對兩案實驗數據', '撰寫五段式判詞並拍照上傳因材網【討論區・主題 1】', '確認判詞至少兩處用「」引用原文與鄭克按語', '主持 C-1 證據分類，並帶領組員觀摩他組判詞（只觀摩、不評分）'],
+        roles: ['協助核對兩案實驗數據', '在自己的學習單 C-2 主筆判詞，用自己的手機拍照上傳【討論區・主題 1】', '確認判詞至少兩處用「」引用原文與鄭克按語', '主持 C-1 證據分類，並帶領組員觀摩他組判詞（只觀摩、不評分）'],
         quote: '「人之負冤，多因疑似。」──南宋・鄭克《折獄龜鑑》',
         body: `<div class="space-y-2 text-xs text-slate-700">
                  <p>請完成學習單 <strong>C-1（指出來源／指向特定的人／排除嫌疑／無法區辨）</strong> 與 <strong>C-2 五段式判詞（120–250 字）</strong>。</p>
@@ -355,7 +365,7 @@ const CASES = {
       {
         station: '第 5 案總結', phase: '論證', ws: '學習單 C-1、C-2',
         title: '雙文本比較、按語評析與五段判詞',
-        roles: ['協助核對火場數據與筆跡四習慣', '撰寫第 5 案判詞並拍照上傳因材網【討論區・主題 2】', '核對「察某家號冤之情，據仇家放火之證」對偶結構', '主持畫廊走讀：觀摩他組判詞，每人寫下「我學到的一點」（不評分）'],
+        roles: ['協助核對火場數據與筆跡四習慣', '在自己的學習單 C-2 主筆判詞，用自己的手機拍照上傳【討論區・主題 2】', '核對「察某家號冤之情，據仇家放火之證」對偶結構', '主持畫廊走讀：觀摩他組判詞，每人寫下「我學到的一點」（不評分）'],
         quote: '「察某家號冤之情，據仇家放火之證，情理、證驗灼然可見。」',
         body: `<div class="p-3 rounded-xl bg-orange-50 border border-orange-300 text-xs text-slate-700 leading-relaxed">
                  請完成第 5 案 <strong>C-2 五段式判詞（任選某家縱火案或謗書案，120–250 字）</strong>，拍照上傳至因材網課程包 <strong>【討論區分頁・主題 2】</strong>，再依輪轉工具的觀摩順序閱讀他組判詞（只觀摩、不評分）！
@@ -365,7 +375,7 @@ const CASES = {
       {
         station: '第 5 案結案', phase: '結案', ws: '因材網【資源 8-2、9–11】',
         title: '第 5 案結案快測（6 題全對產出證明）',
-        roles: ['提醒組員用自己的手機點【資源 8-2】作答快測', '確認每人結案證明上的姓名正確並上傳【資源 9】', '完成後切回因材網作答【資源 10】單元評量', '引導全組至【資源 11】完成 ORID 存檔'],
+        roles: ['提醒組員用自己的手機點【資源 8-2】作答快測', '確認每人結案證明上的姓名正確並上傳【資源 9】', '完成後切回因材網作答【資源 10】單元評量', '提醒每人用手機開首頁「學習單照片合成 PDF」，合成後上傳【資源 11】'],
         quote: '「一份證據說一份話，謹慎面對證據！」',
         body: `<div class="quiz-phone-note p-3 rounded-xl bg-sky-50 border border-sky-300 text-xs text-sky-900">📱 <strong>結案快測是個人作答</strong>：請每位組員用自己的手機登入因材網，點本案的「手機個人快測」資源作答並截圖上傳。小組平板也可以作答（例如有同學沒帶手機）。</div><div id="quiz-box" class="space-y-3 text-xs"></div>`,
         sceneType: 'quiz',

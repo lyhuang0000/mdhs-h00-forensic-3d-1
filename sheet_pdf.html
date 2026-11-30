@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>學習單照片合成 PDF｜古籍偵探事務所──阿克伯的斷案教室</title>
+<style>
+  :root { --bg:#020617; --card:#0f172a; --line:#1e293b; --amber:#fbbf24; --txt:#e2e8f0; --mute:#94a3b8; --ok:#34d399; --bad:#f87171; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; }
+  body { min-height:100dvh; padding:16px 14px calc(28px + env(safe-area-inset-bottom)); }
+  main { max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+  h1 { font-size:21px; margin:4px 0 0; color:var(--amber); font-family:"Noto Serif TC","PMingLiU",serif; }
+  .sub { font-size:13px; color:var(--mute); margin:2px 0 0; line-height:1.6; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+  .card h2 { font-size:16px; margin:0 0 8px; color:#fde68a; }
+  label.f { display:block; font-size:14px; color:var(--mute); margin-bottom:6px; }
+  input[type=text] { width:100%; font-size:16px; padding:11px 12px; border-radius:10px; border:1px solid #f59e0b; background:#fff; color:#0f172a; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:46px; padding:0 16px; border-radius:12px; border:0; font-size:16px; font-weight:700; cursor:pointer; text-decoration:none; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .b-amber { background:#f59e0b; color:#111827; }
+  .b-sky { background:#0ea5e9; color:#fff; }
+  .b-green { background:#10b981; color:#05261b; }
+  .b-ghost { background:#1e293b; color:var(--txt); border:1px solid #334155; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; }
+  .row .btn { flex:1 1 140px; }
+  .hint { font-size:13px; color:var(--mute); line-height:1.65; margin:8px 0 0; }
+  .warn { background:#7c2d12; border:1px solid #fb923c; color:#ffedd5; border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.6; display:none; }
+  ol.pages { list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  ol.pages li { display:flex; gap:10px; align-items:center; background:#020617; border:1px solid var(--line); border-radius:12px; padding:8px; }
+  ol.pages img { width:72px; height:96px; object-fit:contain; background:#fff; border-radius:6px; flex:none; }
+  .pinfo { flex:1; min-width:0; font-size:14px; }
+  .pinfo b { color:var(--amber); }
+  .pinfo small { display:block; color:var(--mute); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tools { display:grid; grid-template-columns:repeat(2,44px); gap:6px; }
+  .tools button { width:44px; height:44px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:var(--txt); font-size:18px; cursor:pointer; }
+  .tools button:disabled { opacity:.3; }
+  .empty { text-align:center; color:var(--mute); font-size:14px; padding:18px 0 6px; }
+  #status { font-size:14px; line-height:1.6; min-height:1.6em; }
+  #status.ok { color:var(--ok); } #status.bad { color:var(--bad); }
+  progress { width:100%; height:10px; margin-top:8px; display:none; }
+  #result { display:none; }
+  .steps { margin:8px 0 0; padding-left:20px; font-size:14px; line-height:1.8; }
+  a.back { color:var(--mute); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <a class="back" href="./index.html">← 回 3D 實驗室首頁</a>
+    <h1>📄 學習單照片合成 PDF</h1>
+    <p class="sub">因材網作業繳交只能傳一個檔案：把學習單每一頁的照片合成<strong>一份 10 MB 以下的 PDF</strong>，再上傳【資源 11】。<br>照片只在你的手機裡處理，不會上傳到任何伺服器。</p>
+  </div>
+
+  <div id="inapp" class="warn">⚠️ 你正在 LINE／Facebook／IG 等 App 內建瀏覽器開啟，可能無法下載檔案。請點右上角「⋯」選「用 Safari／Chrome 開啟」。</div>
+
+  <section class="card">
+    <h2>① 填寫班級 座號 姓名</h2>
+    <label class="f" for="who">會印在每一頁底部，也是 PDF 檔名</label>
+    <input id="who" type="text" maxlength="32" placeholder="例：101 05 王小明" autocomplete="off">
+  </section>
+
+  <section class="card">
+    <h2>② 加入學習單照片（依頁序）</h2>
+    <div class="row">
+      <button class="btn b-sky" id="btn-cam" type="button">📷 拍一頁</button>
+      <button class="btn b-ghost" id="btn-pick" type="button">🖼️ 從相簿選</button>
+    </div>
+    <input id="in-cam" type="file" accept="image/*" capture="environment" hidden>
+    <input id="in-pick" type="file" accept="image/*" multiple hidden>
+    <p class="hint">學習單共 4 頁，請每頁拍一張：平放、拍完整、字跡清楚、避免反光。順序不對可用 ▲▼ 調整，拍歪可用 ⟳ 轉正。</p>
+    <ol class="pages" id="pages"></ol>
+    <div class="empty" id="empty">尚未加入照片</div>
+  </section>
+
+  <section class="card">
+    <h2>③ 合成 PDF</h2>
+    <button class="btn b-amber" id="btn-make" type="button" style="width:100%" disabled>⚙️ 合成 PDF（自動壓到 10 MB 以下）</button>
+    <progress id="prog" max="100" value="0"></progress>
+    <div id="status"></div>
+    <div id="result">
+      <div class="row" style="margin-top:10px">
+        <a class="btn b-green" id="dl" href="#" download>⬇️ 下載 PDF</a>
+        <button class="btn b-ghost" id="btn-share" type="button" hidden>📤 分享／儲存到「檔案」</button>
+      </div>
+      <ol class="steps">
+        <li>下載後，iPhone／iPad 在「檔案」App →「下載項目」；Android 在「下載」資料夾。</li>
+        <li>回因材網【資源 11（學習單成果上傳）】→ 選擇檔案 → 選這份 PDF → 送出。</li>
+        <li>紙本學習單自己保存，不必繳回。</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var MAX_BYTES = 9.5 * 1024 * 1024;          // 留一點餘裕，確保 < 10 MB
+  var TRIES = [[2000, 0.82], [1700, 0.74], [1500, 0.66], [1300, 0.6], [1100, 0.55], [900, 0.5], [750, 0.45]];
+  var items = [];                              // {id, file, rot, thumb}
+  var seq = 0, busy = false, lastUrl = null, lastFile = null;
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var $ = function (id) { return document.getElementById(id); };
+
+  if (/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent)) $('inapp').style.display = 'block';
+
+  var who = $('who');
+  var saved = lsGet('gk-student');
+  if (saved && !/學生姓名/.test(saved)) who.value = saved;
+  who.addEventListener('input', function () { lsSet('gk-student', who.value.trim()); clearResult(); });
+
+  $('btn-cam').onclick = function () { $('in-cam').click(); };
+  $('btn-pick').onclick = function () { $('in-pick').click(); };
+  $('in-cam').onchange = onFiles; $('in-pick').onchange = onFiles;
+
+  function setStatus(msg, cls) { var s = $('status'); s.textContent = msg; s.className = cls || ''; }
+
+  // 讀圖：優先 createImageBitmap（自動依 EXIF 轉正），失敗改用 <img>
+  function decode(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return decodeImg(file); });
+    }
+    return decodeImg(file);
+  }
+  function decodeImg(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { URL.revokeObjectURL(url); res(im); };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('decode')); };
+      im.src = url;
+    });
+  }
+  function dims(src) { return { w: src.naturalWidth || src.width, h: src.naturalHeight || src.height }; }
+
+  // 依旋轉角與最長邊繪到 canvas；stamp 為底部文字（可省略）
+  function render(src, rot, maxSide, stamp) {
+    var d = dims(src), s = Math.min(1, maxSide / Math.max(d.w, d.h));
+    var w = Math.max(1, Math.round(d.w * s)), h = Math.max(1, Math.round(d.h * s));
+    var side = (rot % 180 !== 0);
+    var cw = side ? h : w, ch = side ? w : h;
+    var band = stamp ? Math.max(26, Math.round(cw * 0.035)) : 0;
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch + band;
+    var g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.save();
+    g.translate(cw / 2, ch / 2); g.rotate(rot * Math.PI / 180);
+    g.drawImage(src, -w / 2, -h / 2, w, h);
+    g.restore();
+    if (stamp) {
+      g.fillStyle = '#f1f5f9'; g.fillRect(0, ch, cw, band);
+      g.fillStyle = '#0f172a';
+      g.font = Math.round(band * 0.55) + 'px -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      g.textBaseline = 'middle';
+      g.fillText(stamp, Math.round(band * 0.4), ch + band / 2);
+    }
+    return c;
+  }
+  function toJpeg(canvas, q) {
+    return new Promise(function (res, rej) {
+      canvas.toBlob(function (b) {
+        if (!b) return rej(new Error('jpeg'));
+        b.arrayBuffer ? b.arrayBuffer().then(function (ab) { res(new Uint8Array(ab)); }, rej)
+          : (function () { var fr = new FileReader(); fr.onload = function () { res(new Uint8Array(fr.result)); }; fr.onerror = rej; fr.readAsArrayBuffer(b); })();
+      }, 'image/jpeg', q);
+    });
+  }
+
+  function onFiles(e) {
+    var files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    clearResult();
+    var chain = Promise.resolve(), bad = 0;
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        return decode(f).then(function (src) {
+          var c = render(src, 0, 240, '');
+          if (src.close) src.close();
+          items.push({ id: ++seq, file: f, rot: 0, small: c, thumb: c.toDataURL('image/jpeg', 0.7) });
+          draw();
+        }).catch(function () { bad++; });
+      });
+    });
+    chain.then(function () {
+      if (bad) setStatus('有 ' + bad + ' 張照片無法讀取（可能是 HEIC 格式）。iPhone 可到「設定 → 相機 → 格式」改成「最相容」後重拍，或改用截圖。', 'bad');
+    });
+  }
+
+  function draw() {
+    var ol = $('pages'); ol.innerHTML = '';
+    $('empty').style.display = items.length ? 'none' : 'block';
+    items.forEach(function (it, i) {
+      var li = document.createElement('li');
+      var img = document.createElement('img');
+      img.src = it.thumb; img.alt = '第 ' + (i + 1) + ' 頁';
+      var info = document.createElement('div'); info.className = 'pinfo';
+      info.innerHTML = '<b>第 ' + (i + 1) + ' 頁</b><small></small>';
+      info.querySelector('small').textContent = (it.file.name || '照片') + '｜' + (it.file.size / 1048576).toFixed(1) + ' MB';
+      var t = document.createElement('div'); t.className = 'tools';
+      t.appendChild(btn('▲', '上移', i === 0, function () { swap(i, i - 1); }));
+      t.appendChild(btn('⟳', '轉 90°', false, function () { it.rot = (it.rot + 90) % 360; it.thumb = render(it.small, it.rot, 240, '').toDataURL('image/jpeg', 0.7); clearResult(); draw(); }));
+      t.appendChild(btn('▼', '下移', i === items.length - 1, function () { swap(i, i + 1); }));
+      t.appendChild(btn('✕', '刪除', false, function () { items.splice(i, 1); clearResult(); draw(); }));
+      li.appendChild(img); li.appendChild(info); li.appendChild(t);
+      ol.appendChild(li);
+    });
+    $('btn-make').disabled = !items.length || busy;
+  }
+  function btn(txt, label, dis, fn) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = txt;
+    b.setAttribute('aria-label', label); b.title = label; b.disabled = dis; b.onclick = fn; return b;
+  }
+  function swap(a, b) { var t = items[a]; items[a] = items[b]; items[b] = t; clearResult(); draw(); }
+
+  function clearResult() {
+    $('result').style.display = 'none';
+    if (lastUrl) { URL.revokeObjectURL(lastUrl); lastUrl = null; }
+    lastFile = null;
+  }
+
+  // ---- 最小 PDF 產生器（JPEG 直接嵌入，DCTDecode）----
+  function buildPdf(pages) {
+    var enc = new TextEncoder(), parts = [], offs = [], pos = 0;
+    function add(x) { var u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); pos += u.length; }
+    function obj(n, body) { offs[n] = pos; add(n + ' 0 obj\n'); body(); add('\nendobj\n'); }
+    var n = pages.length, kids = [];
+    for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, function () { add('<< /Type /Catalog /Pages 2 0 R >>'); });
+    obj(2, function () { add('<< /Type /Pages /Count ' + n + ' /Kids [' + kids.join(' ') + '] >>'); });
+    pages.forEach(function (p, i) {
+      var pn = 3 + i * 3, cn = pn + 1, im = pn + 2;
+      var land = p.w > p.h, PW = land ? 841.89 : 595.28, PH = land ? 595.28 : 841.89, M = 18;
+      var s = Math.min((PW - 2 * M) / p.w, (PH - 2 * M) / p.h);
+      var dw = p.w * s, dh = p.h * s, dx = (PW - dw) / 2, dy = (PH - dh) / 2;
+      var cs = 'q ' + dw.toFixed(2) + ' 0 0 ' + dh.toFixed(2) + ' ' + dx.toFixed(2) + ' ' + dy.toFixed(2) + ' cm /Im0 Do Q';
+      obj(pn, function () { add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + cn + ' 0 R >>'); });
+      obj(cn, function () { add('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream'); });
+      obj(im, function () {
+        add('<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.jpg.length + ' >>\nstream\n');
+        add(p.jpg); add('\nendstream');
+      });
+    });
+    var total = 3 + n * 3, xref = pos;
+    var x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (var k = 1; k < total; k++) x += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+    add(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  function safeName(s) { return s.replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '') || '學生'; }
+
+  $('btn-make').onclick = function () {
+    if (busy || !items.length) return;
+    var name = who.value.trim();
+    if (!name) { setStatus('請先在 ① 填寫班級 座號 姓名。', 'bad'); who.focus(); return; }
+    lsSet('gk-student', name);
+    busy = true; draw(); clearResult();
+    var prog = $('prog'); prog.style.display = 'block'; prog.value = 0;
+    var n = items.length;
+
+    function attempt(t) {
+      if (t >= TRIES.length) return Promise.reject(new Error('toolarge'));
+      var maxSide = TRIES[t][0], q = TRIES[t][1], pages = [], total = 0;
+      setStatus('合成中…（第 ' + (t + 1) + ' 次壓縮，最長邊 ' + maxSide + ' px）');
+      var chain = Promise.resolve();
+      items.forEach(function (it, i) {
+        chain = chain.then(function () {
+          return decode(it.file).then(function (src) {
+            var c = render(src, it.rot, maxSide, name + '｜學習單 第 ' + (i + 1) + '／' + n + ' 頁');
+            if (src.close) src.close();
+            return toJpeg(c, q).then(function (jpg) {
+              pages.push({ w: c.width, h: c.height, jpg: jpg }); total += jpg.length;
+              c.width = c.height = 0;
+              prog.value = Math.round(((t + (i + 1) / n) / TRIES.length) * 100);
+            });
+          });
+        });
+      });
+      return chain.then(function () {
+        if (total + 4096 * n > MAX_BYTES) return attempt(t + 1);
+        return buildPdf(pages);
+      });
+    }
+
+    attempt(0).then(function (blob) {
+      var fname = '學習單_' + safeName(name) + '.pdf';
+      lastUrl = URL.createObjectURL(blob);
+      var dl = $('dl'); dl.href = lastUrl; dl.setAttribute('download', fname);
+      try { lastFile = new File([blob], fname, { type: 'application/pdf' }); } catch (e) { lastFile = null; }
+      var canShare = !!(lastFile && navigator.canShare && navigator.canShare({ files: [lastFile] }));
+      $('btn-share').hidden = !canShare;
+      $('result').style.display = 'block';
+      prog.value = 100;
+      setStatus('✅ 完成：' + fname + '（' + n + ' 頁，' + (blob.size / 1048576).toFixed(2) + ' MB，低於 10 MB）', 'ok');
+    }).catch(function (e) {
+      setStatus(e && e.message === 'toolarge'
+        ? '照片太多或太大，壓縮後仍超過 10 MB。請刪掉重複的照片後再試一次。'
+        : '合成失敗，請重新整理頁面後再試；若仍失敗，請改用 Safari 或 Chrome 開啟。', 'bad');
+    }).then(function () { busy = false; draw(); setTimeout(function () { prog.style.display = 'none'; }, 600); });
+  };
+
+  $('btn-share').onclick = function () {
+    if (!lastFile) return;
+    navigator.share({ files: [lastFile], title: lastFile.name }).catch(function () {});
+  };
+
+  draw();
+})();
+</script>
+</body>
+</html>
