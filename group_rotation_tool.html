@@ -124,7 +124,7 @@
   <!-- GROUP TABLE -->
   <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-base font-black text-white">📋 分組、關卡、四職務與討論區互評配對</h2>
+      <h2 class="text-base font-black text-white">📋 分組、關卡、四職務與畫廊走讀觀摩順序</h2>
       <button onclick="resetBadges()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer hide-on-proj">歸零徽章</button>
     </div>
     <div id="no-roster" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-400/40 text-sm text-amber-200">尚未分組。請按右上角「🔒 教師後台」匯入班級名單並按「🎲 亂數分組」。</div>
@@ -133,7 +133,7 @@
         <thead><tr class="border-b border-slate-800 text-slate-400 text-xs">
           <th class="py-2 px-2">組別</th><th class="py-2 px-2">本輪關卡</th>
           <th class="py-2 px-2">🎮 操作員</th><th class="py-2 px-2">✍️ 書吏</th><th class="py-2 px-2">📚 典籍查核員</th><th class="py-2 px-2">🗣️ 彙整員</th>
-          <th class="py-2 px-2">💬 互評對象</th><th class="py-2 px-2 text-center hide-on-proj">🏅 鑑識徽章</th>
+          <th class="py-2 px-2">👀 觀摩對象</th><th class="py-2 px-2 text-center hide-on-proj">🏅 鑑識徽章</th>
         </tr></thead>
         <tbody id="group-tbody" class="divide-y divide-slate-800/70"></tbody>
       </table>
@@ -270,9 +270,9 @@ const LESSONS = [
                 '任選張堤案或操彈者案，依「①案由 ②證據（用「」引原文）③理由（不採自白）④判決 ⑤結語（引按語）」撰寫 120–250 字判詞。',
                 '書吏將判詞拍照上傳至因材網【討論區・主題 1】。'],
         res: '學習單 C-1、C-2｜因材網【討論區・主題 1】' },
-      { t: '判詞畫廊數位互評', mode: '互學', label: '組間互學', min: 10,
-        items: ['依下方「互評對象」走讀他組判詞，在【討論區・主題 1】點「針對個別內容回覆」。',
-                '依四向度規準（滿分 12 分）評分，留下「一個讚＋一個建議」；抽 2 組分享亮點與修正方向。'],
+      { t: '判詞畫廊走讀', mode: '互學', label: '組間互學', min: 10,
+        items: ['依下方「觀摩對象」閱讀他組上傳於【討論區・主題 1】的判詞：只觀摩、不評分，不在討論區評論他組。',
+                '每人在學習單寫下「我從他組學到的一點」（好的論據或原文引用）；教師抽 2 組分享判詞亮點，示範如何把論據寫得更完整。'],
         res: '因材網【討論區・主題 1】｜簡報 P8' },
       { t: '結案快測與法治收斂', mode: '導學', label: '教師導學', min: 6,
         items: ['完成 3D 實驗室第 1 案 6 題結案快測，截圖上傳因材網【資源 4（作業檔案繳交）】。',
@@ -306,8 +306,8 @@ const LESSONS = [
         items: ['完成 C-1 證據分類與 120–250 字五段式判詞（任選某家縱火案或匿名謗書案，轉化炭化深度、斷口吻合或書寫習慣為論據並引原文）。',
                 '拍照上傳因材網【討論區・主題 2】。'],
         res: '學習單 C-1、C-2｜因材網【討論區・主題 2】' },
-      { t: '判詞數位互評與全單元統整', mode: '互學', label: '組間互學', min: 8,
-        items: ['依「互評對象」在【討論區・主題 2】回覆給分與「一個讚＋一個建議」。',
+      { t: '判詞畫廊走讀與全單元統整', mode: '互學', label: '組間互學', min: 8,
+        items: ['依「觀摩對象」閱讀他組上傳於【討論區・主題 2】的判詞：只觀摩、不評分，每人寫下「我從他組學到的一點」。',
                 '抽 2 組發表並統整（P14）：「種類特徵 vs. 個別特徵」、「痕跡可被布置，須多元獨立證據交叉驗證」。'],
         res: '因材網【討論區・主題 2】｜簡報 P14' },
       { t: '3D 結案證明', mode: '導學', label: '教師導學（數據診斷 1/3）', min: 3,
@@ -501,7 +501,7 @@ function renderTable() {
       <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap ${isA ? 'bg-amber-500/20 text-amber-300' : 'bg-sky-500/20 text-sky-300'}">${st}</span></td>
       <td class="py-2.5 px-2">${nm(R.op)}</td><td class="py-2.5 px-2">${nm(R.sc)}</td><td class="py-2.5 px-2">${nm(R.ve)}</td>
       <td class="py-2.5 px-2">${sy}${extra}</td>
-      <td class="py-2.5 px-2 text-pink-300 font-bold whitespace-nowrap">互評第 ${(gi + 1) % G.length + 1} 組</td>
+      <td class="py-2.5 px-2 text-pink-300 font-bold whitespace-nowrap">觀摩第 ${(gi + 1) % G.length + 1} 組</td>
       <td class="py-2.5 px-2 text-center hide-on-proj"><button onclick="addBadge(${gi})" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs cursor-pointer">🏅 ${data.badges[gi] || 0} ＋1</button></td>
     </tr>`;
   }).join('');
@@ -732,7 +732,7 @@ function download(name, text, type) {
 }
 function exportCSV() {
   const q = v => `"${String(v).replace(/"/g, '""')}"`;
-  let csv = '﻿班級,組別,單雙組,座號,姓名,第1輪職務（第1節）,第2輪職務（第2節）,第3輪職務（第3節）,第4輪職務（第4節）,互評對象\n';
+  let csv = '﻿班級,組別,單雙組,座號,姓名,第1輪職務（第1節）,第2輪職務（第2節）,第3輪職務（第3節）,第4輪職務（第4節）,觀摩對象\n';
   data.groups.forEach((g, gi) => g.forEach(id => {
     const s = byId(id); if (!s) return;
     csv += [q(data.cls), `第${gi + 1}組`, gi % 2 === 0 ? '單數組' : '雙數組', q(s.no), q(s.name),
