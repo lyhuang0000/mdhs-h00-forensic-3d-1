@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>古籍偵探事務所──阿克伯的斷案教室｜Web 3D 鑑識實驗室</title>
+  <!-- 先讀本站 assets/vendor/ 自架檔（校園網路較穩），找不到再用 CDN -->
+  <script src="./assets/vendor/tailwind.js"></script>
+  <script>window.tailwind || document.write('<script src="../assets/vendor/tailwind.js"><\/script>')</script>
+  <script>window.tailwind || document.write('<script src="https://cdn.tailwindcss.com"><\/script>')</script>
+  <script src="./assets/vendor/three.min.js"></script>
+  <script>window.THREE || document.write('<script src="../assets/vendor/three.min.js"><\/script>')</script>
+  <script>window.THREE || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; background: #0f172a; color: #f8fafc; margin: 0; overflow: hidden; }
+    .serif { font-family: 'Noto Serif TC', serif; }
+    .parchment { background: #fdf8ee; color: #1e293b; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    canvas { display: block; touch-action: none; }
+    /* ===== iPad／觸控優化 ===== */
+    html body { height: 100vh; height: 100dvh; }
+    html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+    button, label, select, input, a { touch-action: manipulation; }
+    input[type=text], select, textarea { font-size: 16px !important; } /* 小於 16px 時 iPad 點選輸入框會自動放大畫面 */
+    #panel-body button { min-height: 44px; font-size: 13px; }
+    #panel-body label { min-height: 44px; padding: 6px 6px; border-radius: 10px; }
+    #panel-body label:active { background: #fef3c7; }
+    #panel-body input[type=radio] { width: 22px; height: 22px; flex-shrink: 0; }
+    .tap-btn { min-height: 44px; min-width: 44px; }
+    #evi-chips::-webkit-scrollbar { display: none; }
+    input[type=range].big { -webkit-appearance: none; appearance: none; height: 40px; background: transparent; }
+    input[type=range].big::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: #334155; }
+    input[type=range].big::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; border-radius: 50%; background: #f97316; border: 3px solid #fff; margin-top: -13px; }
+    input[type=range].big::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: #f97316; border: 3px solid #fff; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    .pop { animation: popIn .18s ease-out; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col select-none">
+
+  <!-- TOP HEADER -->
+  <header class="h-14 bg-slate-950 border-b border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 z-20">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <button onclick="showLobby()" class="tap-btn font-black text-amber-400 text-sm sm:text-base tracking-wide hover:text-amber-300 cursor-pointer shrink-0"><span class="xl:hidden">⚖️ 古籍偵探事務所</span><span class="hidden xl:inline">⚖️ 古籍偵探事務所──阿克伯的斷案教室</span></button>
+      <span id="hdr-case" class="hidden sm:inline-block px-2 py-0.5 rounded bg-slate-800 text-amber-200 text-xs font-bold truncate">大廳首頁</span>
+      <span id="hdr-student" class="text-xs text-slate-400 truncate">高一 第1組</span>
+    </div>
+
+    <!-- 鑑識五步進度條 -->
+    <div id="five-steps" class="hidden md:flex items-center gap-1 text-xs font-bold">
+      <span data-s="讀卷" class="step-pill px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">讀卷</span>
+      <span data-s="勘驗" class="step-pill px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">勘驗</span>
+      <span data-s="比對" class="step-pill px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">比對</span>
+      <span data-s="論證" class="step-pill px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">論證</span>
+      <span data-s="結案" class="step-pill px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">結案</span>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-caption" onclick="toggleCaption()" class="tap-btn px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-slate-700 cursor-pointer">📝 提示：開</button>
+      <button onclick="showLobby()" class="tap-btn px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-xs font-bold text-amber-300 border border-amber-400/40 cursor-pointer">🏠 切換案件</button>
+    </div>
+  </header>
+
+  <!-- LOBBY VIEW -->
+  <main id="lobby-view" class="flex-1 overflow-y-auto p-4 sm:p-8 bg-[radial-gradient(ellipse_at_top,_rgba(30,58,138,0.35),_rgba(2,6,23,1)_75%)]">
+    <div class="max-w-3xl mx-auto space-y-5">
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 text-center shadow-xl">
+        <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-bold mb-2">新北市 115 年度數位學習創新教案・高中組新科技專站</div>
+        <h1 class="text-2xl sm:text-3xl font-black text-white serif">古籍偵探事務所──<span class="text-amber-400">阿克伯的斷案教室</span></h1>
+        <p class="mt-2 text-xs sm:text-sm text-slate-300">結合南宋鄭克《折獄龜鑑》、物理量測、火場熱傳導與文書鑑定，實踐「一份證據說一份話」。</p>
+      </div>
+
+      <!-- 班級組別設定 -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+        <div class="w-full sm:w-32">
+          <label class="block text-xs font-bold text-amber-300 mb-1">組別（8組）</label>
+          <select id="sel-group" onchange="syncGroupToInput()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+            <option value="第1組">第 1 組（單）</option>
+            <option value="第2組">第 2 組（雙）</option>
+            <option value="第3組">第 3 組（單）</option>
+            <option value="第4組">第 4 組（雙）</option>
+            <option value="第5組">第 5 組（單）</option>
+            <option value="第6組">第 6 組（雙）</option>
+            <option value="第7組">第 7 組（單）</option>
+            <option value="第8組">第 8 組（雙）</option>
+          </select>
+        </div>
+        <div class="flex-1">
+          <label class="block text-xs font-bold text-amber-300 mb-1">📋 高一班級、組別與姓名（將自動印於結案證明）</label>
+          <input id="inp-student" type="text" value="高一 第1組 學生姓名" maxlength="32" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+        </div>
+        <button onclick="saveStudent()" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm cursor-pointer">儲存設定</button>
+      </div>
+
+      <!-- 案件入口 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div onclick="openCase(1)" class="cursor-pointer rounded-2xl bg-slate-900/90 hover:bg-slate-800 border-l-4 border-l-amber-400 border border-slate-800 p-5 transition shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold">第 1–2 節｜第 1 案</span>
+            <span id="badge-c1" class="text-xs text-slate-400">尚未結案</span>
+          </div>
+          <h2 class="text-xl font-black text-white serif">一鞘一丸</h2>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">關卡 A〈司馬悅視鞘〉刀鞘四特徵工藝溯源<br>關卡 B〈孫登比丸〉游標卡尺讀數與彈丸虛擬剖面</p>
+          <div class="mt-4 text-xs font-bold text-amber-400">進入 3D 實驗室 →</div>
+        </div>
+
+        <div onclick="openCase(5)" class="cursor-pointer rounded-2xl bg-slate-900/90 hover:bg-slate-800 border-l-4 border-l-orange-500 border border-slate-800 p-5 transition shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 text-xs font-bold">第 3–4 節｜第 5 案</span>
+            <span id="badge-c5" class="text-xs text-slate-400">尚未結案</span>
+          </div>
+          <h2 class="text-xl font-black text-white serif">火跡與字跡</h2>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">關卡 A〈錢冶取證〉×〈程琳圖火〉炭化探針、低溫著火模擬與斷口吻合<br>關卡 B〈國淵比書〉四項書寫習慣筆跡比對桌</p>
+          <div class="mt-4 text-xs font-bold text-orange-400">進入 3D 實驗室 →</div>
+        </div>
+      </div>
+
+      <!-- 教師輔助快捷列 -->
+      <div class="grid grid-cols-3 gap-3 text-center text-xs font-bold">
+        <a href="./class_slides_4lessons.html" target="_blank" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-sky-300 hover:bg-slate-800 no-underline">📊 16 頁互動簡報</a>
+        <a href="./group_rotation_tool.html" target="_blank" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-emerald-300 hover:bg-slate-800 no-underline">🔄 四學輪轉工具</a>
+        <a href="https://lyhuangct-student-self-learning-maker.pages.dev/" target="_blank" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-amber-300 hover:bg-slate-800 no-underline">📑 學習歷程小站</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- LAB WORKSPACE -->
+  <div id="lab-view" class="hidden flex-1 flex flex-col lg:flex-row overflow-hidden">
+    <!-- LEFT: 3D STAGE + OVERLAYS -->
+    <div class="relative flex-1 bg-slate-900 min-h-[42vh] lg:min-h-0 flex flex-col">
+      <div id="canvas-wrap" class="relative flex-1 w-full h-full overflow-hidden">
+        <!-- 頂部浮動操作提示 -->
+        <div id="stage-hint" class="absolute top-3 left-3 right-3 z-10 pointer-events-none">
+          <div class="inline-block px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-700 text-xs text-amber-200 font-bold backdrop-blur">
+            👆 單指拖曳：旋轉｜🤏 雙指開合：縮放｜👉 點一下證物：查看細節｜雙擊：回預設視角
+          </div>
+        </div>
+
+        <!-- 證物讀數浮動卡（點選證物後顯示） -->
+        <div id="evi-bubble" class="hidden absolute top-14 left-3 right-16 z-10 pointer-events-none">
+          <div id="evi-bubble-inner" class="pop inline-block max-w-md px-3.5 py-2.5 rounded-2xl bg-amber-50/95 text-slate-800 border-2 border-amber-400 text-sm leading-relaxed shadow-xl"></div>
+        </div>
+
+        <!-- 2D 互動疊層（用於低溫著火模擬器、筆跡比對桌、游標卡尺讀數等） -->
+        <div id="interactive-overlay" class="hidden absolute inset-0 z-20 bg-slate-950/92 p-4 sm:p-6 overflow-y-auto flex items-center justify-center"></div>
+
+        <!-- 右側視角控制（44px 觸控按鈕） -->
+        <div class="absolute top-3 right-3 z-10 flex flex-col gap-2">
+          <button onclick="zoomCam(-0.8)" aria-label="放大" class="tap-btn w-11 h-11 rounded-xl bg-slate-950/85 active:bg-slate-700 border border-slate-600 text-lg font-black text-white cursor-pointer">＋</button>
+          <button onclick="zoomCam(0.8)" aria-label="縮小" class="tap-btn w-11 h-11 rounded-xl bg-slate-950/85 active:bg-slate-700 border border-slate-600 text-lg font-black text-white cursor-pointer">－</button>
+          <button onclick="resetCamera()" aria-label="預設視角" class="tap-btn w-11 h-11 rounded-xl bg-slate-950/85 active:bg-slate-700 border border-slate-600 text-lg font-black text-white cursor-pointer">↺</button>
+        </div>
+
+        <!-- 底部快速勘驗列：操作員不用離開 3D 畫面就能點選證物 -->
+        <div id="evi-chips" class="hidden absolute bottom-3 left-3 right-3 z-10 flex gap-2 overflow-x-auto pb-0.5"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: PARCHMENT GUIDE & 4-ROLE TASKS -->
+    <aside class="w-full lg:w-[440px] xl:w-[480px] parchment border-t-2 lg:border-t-0 lg:border-l-2 border-amber-600/40 flex flex-col h-[52vh] lg:h-full shrink-0">
+      <div id="panel-body" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 space-y-4 text-sm"></div>
+      <div class="p-3 bg-amber-50 border-t border-amber-200 flex items-center justify-between shrink-0">
+        <span id="step-counter" class="text-sm font-bold text-slate-500">第 1 / 7 步</span>
+        <div class="flex gap-2">
+          <button id="btn-prev" onclick="navStep(-1)" class="tap-btn px-5 py-2.5 rounded-xl bg-amber-200/70 active:bg-amber-300 text-slate-800 font-bold text-sm cursor-pointer disabled:opacity-40">上一步</button>
+          <button id="btn-next" onclick="navStep(1)" class="tap-btn px-5 py-2.5 rounded-xl bg-amber-600 active:bg-amber-700 text-white font-bold text-sm cursor-pointer disabled:opacity-40">下一步</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+<div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-6 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-amber-200 border border-amber-400/60 text-sm font-bold shadow-2xl"></div>
+<div id="hw-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 p-3 sm:p-6 overflow-y-auto" onclick="if(event.target===this)closeHw()"></div>
+
+<script>
+// ================= STATE =================
+let currentCase = null;
+let stepIdx = 0;
+let showCaption = true;
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+let studentLabel = lsGet('gk-student') || '高一 第1組 學生姓名';
+let doneMap = (function () { try { return JSON.parse(lsGet('gk-done') || '{}') || {}; } catch (e) { return {}; } })();
+
+// Three.js globals
+let scene, camera, renderer, rootGroup;
+let isDrag = false, prevX = 0, prevY = 0, rotY = 0.4, rotX = 0.25, camDist = 6.2;
+let animCallback = null;
+
+// ================= CASE DEFINITIONS =================
+const CASES = {
+  1: {
+    name: '第 1 案｜一鞘一丸',
+    jumps: [{ label: '關卡 A｜司馬悅視鞘', from: 0, to: 3 }, { label: '關卡 B｜孫登比丸', from: 3, to: 5 }, { label: '論證・結案', from: 5, to: 7 }],
+    steps: [
+      {
+        station: '關卡 A｜司馬悅視鞘', phase: '讀卷', ws: '學習單 A-1',
+        title: '冤案讀卷：錢在他家，他也認了',
+        roles: ['點選案件並準備進入刀鞘 3D 勘驗', '記錄張堤被懷疑的兩個理由至 A-1', '帶讀原文，用因材網「e 度」查「楚掠、自誣」', '主持討論：為何張堤認罪還不能結案？'],
+        quote: '「或疑張堤行劫，又於堤家得錢五千。堤懼楚掠，自誣言殺。」',
+        body: `<p class="text-slate-700 leading-relaxed">董毛奴攜五千錢遇害，張堤家搜出五千錢且本人認罪。請先完成學習單 <strong>A-1 字詞推敲</strong>，思考「五千錢（種類物）」與「懼楚掠自誣」的法律盲點。</p>
+               <div class="p-3 rounded-xl bg-amber-100/70 border border-amber-300 text-xs"><strong>🤖 AI 學伴「e 度」提問提醒：</strong>限查「楚掠、自誣、詰、具服」詞義，嚴禁代寫推理結論。</div>`,
+        sceneType: 'sheath_single'
+      },
+      {
+        station: '關卡 A｜司馬悅視鞘', phase: '勘驗', ws: '學習單 A-2',
+        title: '3D 刀鞘工藝四特徵勘驗',
+        roles: ['拖曳旋轉 3D 現場刀鞘，放大檢視四部位', '將四項工藝特徵填入 A-2 觀察表', '核對原文「此非里巷所為也」之意涵', '確認組員皆觀察到四特徵後切下一步'],
+        quote: '「悅取刀鞘視之，曰：『此非里巷所為也。』」',
+        body: `<p class="text-slate-700">請旋轉左側 3D 現場刀鞘，點擊下方按鈕逐一高亮檢視四個部位：</p>
+               <div class="grid grid-cols-2 gap-2">
+                 <button onclick="highlightSheath('mouth')" class="p-2 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold cursor-pointer">① 鞘口飾件</button>
+                 <button onclick="highlightSheath('bands')" class="p-2 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold cursor-pointer">② 鞘身銅箍</button>
+                 <button onclick="highlightSheath('tip')" class="p-2 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold cursor-pointer">③ 鞘尾形制</button>
+                 <button onclick="highlightSheath('lacquer')" class="p-2 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold cursor-pointer">④ 鞘身漆色</button>
+               </div>
+               <div id="sheath-info" class="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">點選上方按鈕查看工藝細節（關閉提示模式時請靠肉眼觀察！）。</div>`,
+        sceneType: 'sheath_single'
+      },
+      {
+        station: '關卡 A｜司馬悅視鞘', phase: '比對', ws: '學習單 A-3',
+        title: '召州內刀匠：三家作坊比對',
+        roles: ['切換檢視郭門、城東李家、城西王家三把樣品', '填寫 A-3 三家作坊比對表', '核對「乃召州內刀匠示之」', '主持判斷：哪家四項全同？為何還不能直接定罪？'],
+        quote: '「有郭門者，言此刀鞘其手所作，去歲賣與鄰人董及祖。」',
+        body: `<p class="text-slate-700">左側展示現場刀鞘（橫放）與三家作坊樣品（直立），請逐項比對並完成學習單 A-3：</p>
+               <div class="space-y-1.5 text-xs">
+                 <div class="p-2 rounded bg-white border border-slate-200"><strong>左（郭門作坊）</strong>：雲紋鎏金鞘口、兩道銅箍、如意銅包尾、朱漆</div>
+                 <div class="p-2 rounded bg-white border border-slate-200"><strong>中（城東李家）</strong>：雲紋鎏金鞘口、<strong>一道銅箍</strong>、如意銅包尾、<strong>黑漆</strong></div>
+                 <div class="p-2 rounded bg-white border border-slate-200"><strong>右（城西王家）</strong>：<strong>素面鐵口</strong>、兩道銅箍、<strong>圓頭鐵尾</strong>、朱漆</div>
+               </div>
+               <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">💡 <strong>種類特徵觀念</strong>：工藝相符只指出「來源（郭門）」，須再靠「郭門指認買主＋搜出死者皂襦」補強才成完整證據鏈！</div>`,
+        sceneType: 'sheath_compare'
+      },
+      {
+        station: '關卡 B｜孫登比丸', phase: '勘驗', ws: '學習單 B-1',
+        title: '決策時刻：捶問逼供 vs. 找回過丸',
+        roles: ['點擊選擇孫登的辦案決策', '記錄孫登不刑求的理由於 B-1', '查核「咸以為是」之「是」與「乃見釋」被動用法', '討論「疑似」與「證明」的界線'],
+        quote: '「適見一人，操彈佩圓，咸以為是。辭對不服。從者欲捶之，登不聽。」',
+        body: `<p class="text-slate-700">有人射彈丸飛過太子馬前，隨從抓到一名攜帶彈弓與彈丸的男子，要求拷打逼供。你選擇：</p>
+               <div class="grid grid-cols-2 gap-2">
+                 <button onclick="sunDecision(false)" class="p-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-900 font-bold text-xs cursor-pointer">❌ 順從隨從，捶問逼供</button>
+                 <button onclick="sunDecision(true)" class="p-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 font-bold text-xs cursor-pointer">✅ 阻止刑求，使求過圓</button>
+               </div>
+               <div id="sun-msg" class="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-600">請點選決策查看結果。</div>`,
+        sceneType: 'pellets'
+      },
+      {
+        station: '關卡 B｜孫登比丸', phase: '比對', ws: '學習單 B-2',
+        title: '游標卡尺讀數與虛擬剖面比對',
+        roles: ['依序點選過丸與囊中丸 1–3，執行量測與剖開', '將直徑（讀數至 0.01 cm）、材質與斷面寫入 B-2', '確認「比之非類，乃見釋」之意涵', '檢查讀數位數是否正確（游標尺直接讀取、不再另估一位）並討論「排除」意義'],
+        quote: '「使求過圓，比之非類，乃見釋。」',
+        body: `<p class="text-slate-700">請依序點選四顆彈丸進行<strong>卡尺量測</strong>與<strong>切開虛擬剖面</strong>：</p>
+               <div class="grid grid-cols-2 gap-2">
+                 <button onclick="inspectPellet(0)" class="p-2 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-400 text-xs font-bold cursor-pointer">🎯 現場過丸</button>
+                 <button onclick="inspectPellet(1)" class="p-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold cursor-pointer">⚪ 囊中丸 1</button>
+                 <button onclick="inspectPellet(2)" class="p-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold cursor-pointer">⚪ 囊中丸 2</button>
+                 <button onclick="inspectPellet(3)" class="p-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold cursor-pointer">⚪ 囊中丸 3</button>
+               </div>
+               <button onclick="toggleSlice()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs cursor-pointer">🔪 切換：切開／合起 3D 虛擬剖面</button>
+               <div id="pellet-readout" class="p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-1">請點選上方彈丸檢視直徑與剖面。</div>`,
+        sceneType: 'pellets'
+      },
+      {
+        station: '第 1 案總結', phase: '論證', ws: '學習單 C-1、C-2',
+        title: '兩案證據分類與五段式擬判詞',
+        roles: ['協助核對兩案實驗數據', '撰寫五段式判詞並拍照上傳因材網【討論區・主題 1】', '確認判詞至少兩處用「」引用原文與鄭克按語', '主持 C-1 證據分類與跨組畫廊互評'],
+        quote: '「人之負冤，多因疑似。」──南宋・鄭克《折獄龜鑑》',
+        body: `<div class="space-y-2 text-xs text-slate-700">
+                 <p>請完成學習單 <strong>C-1（指出來源／指向特定的人／排除嫌疑／無法區辨）</strong> 與 <strong>C-2 五段式判詞（120–250 字）</strong>。</p>
+                 <div class="p-3 rounded-xl bg-amber-50 border border-amber-300">
+                   <strong>五段判詞必備：</strong>①案由 → ②證據（用「」引原文）→ ③理由（交代不採自白）→ ④判決 → ⑤結語（引鄭克按語）。<br>
+                   📸 完成後上傳至因材網課程包 <strong>【討論區・主題 1】</strong>！
+                 </div>
+               </div>`,
+        sceneType: 'sheath_compare'
+      },
+      {
+        station: '第 1 案結案', phase: '結案', ws: '因材網【資源 4】',
+        title: '第 1 案結案快測（6 題全對產出證明）',
+        roles: ['點選作答並協助截圖', '確認結案證明有正確高中班級姓名', '核對古今義與虛字題無誤', '確認全組上傳截圖至因材網【資源 4】（課後完成【資源 5】）'],
+        quote: '「一份證據說一份話，謹慎面對證據！」',
+        body: `<div id="quiz-box" class="space-y-3 text-xs"></div>`,
+        sceneType: 'quiz',
+        quizKey: 'c1'
+      }
+    ]
+  },
+  5: {
+    name: '第 5 案｜火跡與字跡',
+    jumps: [{ label: '關卡 A｜錢冶×程琳', from: 0, to: 4 }, { label: '關卡 B｜國淵比書', from: 4, to: 5 }, { label: '論證・結案', from: 5, to: 7 }],
+    steps: [
+      {
+        station: '關卡 A｜錢冶取證', phase: '讀卷', ws: '學習單 A-1',
+        title: '火場讀卷：火跡指向某家？',
+        roles: ['準備進入 3D 火場勘驗', '填寫 A-1 古今義推敲（獄、自、故）', '用「e 度」查證難字並帶讀〈錢冶取證〉', '主持討論火災鑑識三步驟順序'],
+        quote: '「郡之大姓某氏火，跡其來自某家，吏捕訊之，某家號冤不服。」',
+        body: `<p class="text-slate-700 leading-relaxed">大姓家失火，地上焦痕指向隔壁「某家」，官吏已捕訊某家，但某家大喊冤枉。請先於學習單 A-1 辨析「<strong>獄</strong>非錢令不可」、「火<strong>自</strong>我出」、「<strong>故</strong>遺其跡」。</p>`,
+        sceneType: 'fire_scene'
+      },
+      {
+        station: '關卡 A｜錢冶取證', phase: '勘驗', ws: '學習單 A-2',
+        title: '找起火點：炭化深度探針與 V 形燒痕',
+        roles: ['點選三支探針並旋轉觀察牆面 V 形燒痕', '記錄床邊、竹籬、行竈旁炭化深度至 A-2', '核對原文「得火所發床足」', '引導全組綜合探針與 V 形尖端判定起火點'],
+        quote: '「冶問大姓，得火所發床足……」',
+        body: `<p class="text-slate-700">木材燒得越久炭化越深；熱煙上升在牆面留下 <strong>V 形燒痕</strong>，尖端指向起火點。點選下方探針量測：</p>
+               <div class="grid grid-cols-3 gap-2">
+                 <button onclick="probeFire('bed')" class="p-2 rounded-lg bg-orange-100 hover:bg-orange-200 border border-orange-400 text-xs font-bold cursor-pointer">📍 床邊探針</button>
+                 <button onclick="probeFire('fence')" class="p-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold cursor-pointer">📍 竹籬探針</button>
+                 <button onclick="probeFire('stove')" class="p-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold cursor-pointer">📍 行竈旁探針</button>
+               </div>
+               <div id="fire-readout" class="p-3 rounded-xl bg-white border border-slate-200 text-xs">請點擊三支探針量測炭化深度（cm）。</div>
+               <div class="text-[11px] text-slate-500">＊探針數值與行竈位置為教學模擬設定；原典只載「得火所發床足」。</div>`,
+        sceneType: 'fire_scene'
+      },
+      {
+        station: '關卡 A｜程琳圖火對照', phase: '比對', ws: '學習單 A-3',
+        title: '低溫著火模擬器與模型侷限',
+        roles: ['操作左側模擬器滑桿，切換程琳案與錢冶案', '記錄兩案距離、起火年數與結論至 A-3', '帶讀〈程琳圖火〉「烓竈近版壁，歲久燥而焚」', '主持討論：模擬器有哪些未納入的真實變因？'],
+        quote: '「其烓竈近版壁，歲久，燥而焚。曰：『此豈一日火哉！』」',
+        body: `<p class="text-slate-700">木材長期受熱會乾燥裂解，使<strong>起火門檻逐年下降</strong>（而非床板越烤越燙）。請操作左側「雙線交叉模擬器」比較兩案，並於學習單 A-3 寫下科學模型的侷限性。</p>
+               <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">📜 <strong>原典補充</strong>：宦者辦案時已「得縫人火鬥，已誣服」──又是一樁畏刑自誣！程琳「命工圖火所經」，才查出是烓竈（即行竈）長年烘烤版壁所致，建言「此殆天災也，不宜以罪人」。</div>
+               <div class="text-[11px] text-slate-500">＊10 cm／120 cm 距離、溫度與年數皆為教學模擬設定，原典未載。</div>`,
+        sceneType: 'fire_sim'
+      },
+      {
+        station: '關卡 A｜錢冶取證', phase: '比對', ws: '學習單 A-4',
+        title: '床足合之：3D 斷口物理吻合',
+        roles: ['依序點選三戶人家的床執行「合之」動畫', '記錄三戶斷足與吻合結果至 A-4', '核對「取床折足合之，皆是」與「故遺其跡」', '說明斷口「個別特徵」與刀鞘「種類特徵」之差異'],
+        quote: '「疑里仇家物，因率吏入仇家取床折足合之，皆是。」',
+        body: `<p class="text-slate-700">將火場取出的「火所發床足」與三戶人家的床逐一比對：</p>
+               <div class="grid grid-cols-3 gap-2">
+                 <button onclick="fitLeg('mou')" class="p-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold cursor-pointer">🛏️ 某家的床</button>
+                 <button onclick="fitLeg('neighbor')" class="p-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold cursor-pointer">🛏️ 鄰戶的床</button>
+                 <button onclick="fitLeg('enemy')" class="p-2 rounded-lg bg-orange-100 hover:bg-orange-200 border border-orange-400 text-xs font-bold cursor-pointer">🛏️ 仇家的床</button>
+               </div>
+               <div id="leg-readout" class="p-3 rounded-xl bg-white border border-slate-200 text-xs">請點選三張床測試斷口物理吻合！</div>`,
+        sceneType: 'bed_leg'
+      },
+      {
+        station: '關卡 B｜國淵比書', phase: '比對', ws: '學習單 B-1、B-2',
+        title: '比方其書：四項書寫習慣比對桌',
+        roles: ['在左側筆跡比對桌檢視謗書與甲、乙、丙三箋', '完成 B-2 四項書寫習慣比對表', '核對「不宣露、請使作箋、比方其書，似出一手」', '主持討論：為何自然樣本可靠？為何儒生丙被排除？'],
+        quote: '「吏因請使作箋，比方其書，似出一手。收問，服罪。」',
+        body: `<p class="text-slate-700">同一人每次寫字皆有自然變異，筆跡鑑定比的是<strong>穩定的書寫習慣</strong>（傾斜、首點、轉折、收筆），而非兩張字完全重疊！請檢視左側「二京」筆跡比對桌並完成學習單 B-2。</p>
+               <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-slate-700 leading-relaxed">📜 <strong>誰寫了謗書？</strong>國淵派三名少年「求能讀者從受之」，旬日「得能讀者，遂往受業」；「吏因請使作箋」──被請來作箋的，正是那位<strong>能讀《二京賦》、被少年們拜為老師的人</strong>，比對後「似出一手」，「收問，服罪」。受業的少年是國淵布下的查案者，不是嫌犯。</div>
+               <div class="text-[11px] text-slate-500">＊原典只比對一份箋；儒生甲、丙兩箋為教學設計的對照樣本。</div>`,
+        sceneType: 'handwriting'
+      },
+      {
+        station: '第 5 案總結', phase: '論證', ws: '學習單 C-1、C-2',
+        title: '雙文本比較、按語評析與五段判詞',
+        roles: ['協助核對火場數據與筆跡四習慣', '撰寫第 5 案判詞並拍照上傳因材網【討論區・主題 2】', '核對「察某家號冤之情，據仇家放火之證」對偶結構', '主持跨組畫廊互評（四向度給分＋一讚一建議）'],
+        quote: '「察某家號冤之情，據仇家放火之證，情理、證驗灼然可見。」',
+        body: `<div class="p-3 rounded-xl bg-orange-50 border border-orange-300 text-xs text-slate-700 leading-relaxed">
+                 請完成第 5 案 <strong>C-2 五段式判詞（任選某家縱火案或謗書案，120–250 字）</strong>，拍照上傳至因材網課程包 <strong>【討論區分頁・主題 2】</strong>，並依輪轉工具配對完成他組互評！
+               </div>`,
+        sceneType: 'bed_leg'
+      },
+      {
+        station: '第 5 案結案', phase: '結案', ws: '因材網【資源 9–11】',
+        title: '第 5 案結案快測（6 題全對產出證明）',
+        roles: ['作答並協助截圖上傳【資源 9】', '確認結案證明姓名正確', '完成後切回因材網作答【資源 10】單元評量', '引導全組至【資源 11】完成 ORID 存檔'],
+        quote: '「一份證據說一份話，謹慎面對證據！」',
+        body: `<div id="quiz-box" class="space-y-3 text-xs"></div>`,
+        sceneType: 'quiz',
+        quizKey: 'c5'
+      }
+    ]
+  }
+};
+
+const QUIZZES = {
+  c1: [
+    { q: '1.「堤懼楚掠，自誣言殺」中「自誣」意為？', opts: ['誣賴他人', '畏懼刑求而承認沒犯的罪', '主動自首'], a: 1 },
+    { q: '2. 刀鞘工藝四特徵屬於何種鑑識特徵？', opts: ['種類特徵（指出來源）', '個別特徵（直接定罪）', '無法區辨'], a: 0 },
+    { q: '3.「操彈佩圓，咸以為是」的「是」意為？', opts: ['正確', '指示代詞「這個人」', '都是'], a: 1 },
+    { q: '4.「比之非類，乃見釋」的「見」表何種語法？', opts: ['看見', '被動（被釋放）', '出現'], a: 1 },
+    { q: '5. 游標卡尺的游標精度為 0.1 mm，以 cm 記錄直徑時應記到小數第幾位？', opts: ['第一位（0.1 cm）', '第二位（0.01 cm）', '整數位'], a: 1 },
+    { q: '6. 鄭克按語「雖有智算，亦偶然耳……其可稱者，哀矜審謹」的結構為？', opts: ['讓步→假設→轉折肯定', '全程否定', '純粹敘事'], a: 0 }
+  ],
+  c5: [
+    { q: '1.「獄非錢令不可」中的「獄」字古義為何？', opts: ['監獄', '訟案、刑案', '酷刑'], a: 1 },
+    { q: '2. 牆面 V 形燒痕尖端與炭化最深處共同指向何處？', opts: ['行竈旁', '床邊真正起火點', '東側竹籬'], a: 1 },
+    { q: '3. 程琳案木材長年受熱自燃（低溫著火）的主因為？', opts: ['木材熱裂解使起火門檻逐年下降', '木板溫度無限升高', '有人刻意潑油'], a: 0 },
+    { q: '4. 仇家床足「合之，皆是」屬於何種證據？', opts: ['種類特徵', '個別特徵（物理吻合）', '間接傳聞'], a: 1 },
+    { q: '5. 國淵「不宣露、請使作箋」是為了取得何種筆跡樣本？', opts: ['自然樣本', '刻意臨摹樣本', '偽造樣本'], a: 0 },
+    { q: '6. 儒生丙字跡也向右傾斜卻被排除，原因是？', opts: ['墨水顏色不同', '向右傾為常見特徵，且首點、轉折、收筆習慣皆不同', '他不識字'], a: 1 }
+  ]
+};
+
+// ================= INIT & NAV =================
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('inp-student').value = studentLabel;
+  updateLobbyBadges();
+  initThree();
+  const params = new URLSearchParams(location.search);
+  if (params.get('case') === '1') openCase(1);
+  else if (params.get('case') === '5') openCase(5);
+  if (currentCase && (params.get('station') || '').toUpperCase() === 'B') jumpStep(CASES[currentCase].jumps[1].from);
+});
+
+function syncGroupToInput() {
+  const g = document.getElementById('sel-group').value;
+  const inp = document.getElementById('inp-student');
+  if (/第[1-8]組/.test(inp.value)) inp.value = inp.value.replace(/第[1-8]組/, g);
+  else inp.value = '高一 ' + g + ' ' + inp.value;
+}
+function saveStudent() {
+  const v = document.getElementById('inp-student').value.trim();
+  if (!v) return;
+  studentLabel = v;
+  lsSet('gk-student', v);
+  document.getElementById('hdr-student').textContent = v;
+  showToast('✅ 已儲存：' + v);
+}
+
+function updateLobbyBadges() {
+  document.getElementById('hdr-student').textContent = studentLabel;
+  document.getElementById('badge-c1').innerHTML = doneMap.c1 ? '<span class="text-emerald-400 font-bold">✅ 已結案</span>' : '尚未結案';
+  document.getElementById('badge-c5').innerHTML = doneMap.c5 ? '<span class="text-emerald-400 font-bold">✅ 已結案</span>' : '尚未結案';
+}
+
+function showLobby() {
+  currentCase = null;
+  document.getElementById('lobby-view').classList.remove('hidden');
+  document.getElementById('lab-view').classList.add('hidden');
+  document.getElementById('five-steps').classList.add('hidden');
+  document.getElementById('hdr-case').textContent = '大廳首頁';
+  updateLobbyBadges();
+}
+
+function openCase(num) {
+  currentCase = num;
+  stepIdx = 0;
+  document.getElementById('lobby-view').classList.add('hidden');
+  document.getElementById('lab-view').classList.remove('hidden');
+  document.getElementById('five-steps').classList.remove('hidden');
+  document.getElementById('hdr-case').textContent = CASES[num].name;
+  resizeThree();
+  renderStep();
+}
+
+function toggleCaption() {
+  showCaption = !showCaption;
+  document.getElementById('btn-caption').textContent = showCaption ? '📝 提示：開' : '📝 提示：關(測驗)';
+  renderStep();
+}
+
+function jumpStep(i) {
+  stepIdx = i;
+  renderStep();
+}
+
+function navStep(delta) {
+  const steps = CASES[currentCase].steps;
+  const next = stepIdx + delta;
+  if (next >= 0 && next < steps.length) {
+    stepIdx = next;
+    renderStep();
+  }
+}
+
+function renderStep() {
+  const steps = CASES[currentCase].steps;
+  const st = steps[stepIdx];
+  document.getElementById('step-counter').textContent = `第 ${stepIdx + 1} / ${steps.length} 步`;
+  document.getElementById('btn-prev').disabled = stepIdx === 0;
+  document.getElementById('btn-next').disabled = stepIdx === steps.length - 1;
+
+  // Update 5-step pills
+  document.querySelectorAll('.step-pill').forEach(el => {
+    const active = el.dataset.s === st.phase;
+    el.className = 'step-pill px-2.5 py-1 rounded-full transition ' + (active ? 'bg-amber-400 text-slate-950 font-black' : 'bg-slate-800 text-slate-400');
+  });
+
+  // Render right panel
+  const rolesHtml = `
+    <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+      <div class="p-2 rounded-lg bg-white border border-amber-200"><strong class="text-amber-700">🎮 操作員</strong><div class="text-slate-600 mt-0.5">${st.roles[0]}</div></div>
+      <div class="p-2 rounded-lg bg-white border border-amber-200"><strong class="text-amber-700">✍️ 書吏</strong><div class="text-slate-600 mt-0.5">${st.roles[1]}</div></div>
+      <div class="p-2 rounded-lg bg-white border border-amber-200"><strong class="text-amber-700">📚 典籍查核員</strong><div class="text-slate-600 mt-0.5">${st.roles[2]}</div></div>
+      <div class="p-2 rounded-lg bg-white border border-amber-200"><strong class="text-amber-700">🗣️ 彙整員</strong><div class="text-slate-600 mt-0.5">${st.roles[3]}</div></div>
+    </div>`;
+
+  const jumpsHtml = `<div class="flex flex-wrap gap-1.5 text-[11px]">${CASES[currentCase].jumps.map(j => `<button onclick="jumpStep(${j.from})" class="px-2 py-1 rounded-lg font-bold cursor-pointer ${stepIdx >= j.from && stepIdx < j.to ? 'bg-amber-600 text-white' : 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200'}">${j.label}</button>`).join('')}</div>`;
+
+  document.getElementById('panel-body').innerHTML = `
+    ${jumpsHtml}
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="font-bold text-amber-800">${st.station}</span>
+      <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">${st.ws}</span>
+    </div>
+    <h2 class="text-lg font-black text-slate-900 serif">${st.title}</h2>
+    ${rolesHtml}
+    ${showCaption ? `<blockquote class="p-2.5 rounded-lg bg-amber-100/60 border-l-4 border-amber-600 text-xs serif text-slate-800">${st.quote}</blockquote>` : ''}
+    <div class="space-y-3">${st.body}</div>
+  `;
+
+  // Render 3D or Overlay
+  const ov = document.getElementById('interactive-overlay');
+  ov.classList.add('hidden');
+  ov.innerHTML = '';
+  if (st.sceneType === 'fire_sim') renderFireSimOverlay();
+  else if (st.sceneType === 'handwriting') renderHandwritingOverlay();
+  else if (st.sceneType === 'quiz') renderQuiz(st.quizKey);
+  else build3DScene(st.sceneType);
+  hideBubble();
+  if (document.getElementById('hw-modal')) closeHw();
+  renderChips(['fire_sim', 'handwriting', 'quiz'].includes(st.sceneType) ? null : TOOL_BY_TITLE[st.title]);
+}
+
+// ================= THREE.JS ENGINE =================
+function initThree() {
+  const wrap = document.getElementById('canvas-wrap');
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0f172a);
+  camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / (wrap.clientHeight || 400), 0.1, 100);
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  wrap.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const dir = new THREE.DirectionalLight(0xfff3d6, 1.0);
+  dir.position.set(5, 8, 6);
+  scene.add(dir);
+
+  rootGroup = new THREE.Group();
+  scene.add(rootGroup);
+
+  const dom = renderer.domElement;
+  // 觸控手勢：單指旋轉、雙指開合縮放、輕點選取證物、雙擊回預設視角
+  const pts = new Map();
+  let pinch0 = 0, cam0 = camDist, tapStart = null, lastTap = { t: 0, x: 0, y: 0 };
+  const ptDist = () => { const p = [...pts.values()]; return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); };
+  dom.addEventListener('pointerdown', e => {
+    try { dom.setPointerCapture(e.pointerId); } catch (err) {}
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) { isDrag = true; prevX = e.clientX; prevY = e.clientY; tapStart = { x: e.clientX, y: e.clientY, t: performance.now() }; }
+    else if (pts.size === 2) { isDrag = false; tapStart = null; pinch0 = ptDist(); cam0 = camDist; }
+  });
+  dom.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2) { const d = ptDist(); if (pinch0 > 0 && d > 0) camDist = clampCam(cam0 * pinch0 / d); return; }
+    if (!isDrag) return;
+    const k = e.pointerType === 'touch' ? 0.008 : 0.01;
+    rotY += (e.clientX - prevX) * k;
+    rotX = Math.max(-0.8, Math.min(1.1, rotX + (e.clientY - prevY) * k));
+    prevX = e.clientX; prevY = e.clientY;
+    if (tapStart && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 10) tapStart = null;
+  });
+  const endPt = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size === 1) { const p = [...pts.values()][0]; isDrag = true; prevX = p.x; prevY = p.y; tapStart = null; return; }
+    if (pts.size > 0) return;
+    isDrag = false;
+    if (tapStart && e.type === 'pointerup' && performance.now() - tapStart.t < 400) {
+      const now = performance.now();
+      const hitEvidence = handleTap(e.clientX, e.clientY);
+      if (hitEvidence) lastTap.t = 0;  // 點到證物：不觸發雙擊重設，避免連點證物時視角跳掉
+      else if (now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+        resetCamera(); lastTap.t = 0; showBubble('↺ 已回到預設視角');
+      } else lastTap = { t: now, x: e.clientX, y: e.clientY };
+    }
+    tapStart = null;
+  };
+  dom.addEventListener('pointerup', endPt);
+  dom.addEventListener('pointercancel', endPt);
+  dom.addEventListener('wheel', e => { e.preventDefault(); camDist = clampCam(camDist + e.deltaY * 0.005); }, { passive: false });
+  // 阻止 iPad Safari 的整頁縮放手勢干擾 3D 操作
+  ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+  window.addEventListener('resize', resizeThree);
+  window.addEventListener('orientationchange', () => setTimeout(resizeThree, 250));
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(resizeThree)).observe(wrap);
+
+  (function animate() {
+    requestAnimationFrame(animate);
+    if (rootGroup) {
+      rootGroup.rotation.y += (rotY - rootGroup.rotation.y) * 0.12;
+      rootGroup.rotation.x += (rotX - rootGroup.rotation.x) * 0.12;
+    }
+    camera.position.set(0, 1.2, camDist);
+    camera.lookAt(0, 0, 0);
+    if (animCallback) animCallback();
+    renderer.render(scene, camera);
+  })();
+}
+
+function resizeThree() {
+  const wrap = document.getElementById('canvas-wrap');
+  if (!wrap || !renderer || wrap.clientWidth === 0) return;
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+}
+
+function resetCamera() { rotY = 0.4; rotX = 0.25; camDist = 6.2; }
+function clampCam(v) { return Math.max(3, Math.min(11, v)); }
+function zoomCam(d) { camDist = clampCam(camDist + d); }
+
+function clearGroup() {
+  animCallback = null;
+  glowList = []; pick = { pellet: [], sheath: {}, probe: {} }; lastPellet = null;
+  while (rootGroup.children.length) rootGroup.remove(rootGroup.children[0]);
+}
+
+function makeSheath(lacquerHex, mouthHex, bandsCount, tipHex) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 2.6, 20), new THREE.MeshStandardMaterial({ color: lacquerHex, roughness: 0.35 }));
+  body.userData.part = 'lacquer';
+  g.add(body);
+  const mouth = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.32, 20), new THREE.MeshStandardMaterial({ color: mouthHex, metalness: 0.7, roughness: 0.3 }));
+  mouth.position.y = 1.22; mouth.userData.part = 'mouth'; g.add(mouth);
+  for (let i = 0; i < bandsCount; i++) {
+    const b = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 10, 24), new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.8, roughness: 0.25 }));
+    b.rotation.x = Math.PI / 2; b.position.y = 0.45 - i * 0.8; b.userData.part = 'bands'; g.add(b);
+  }
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.45, 20), new THREE.MeshStandardMaterial({ color: tipHex, metalness: 0.7, roughness: 0.3 }));
+  tip.rotation.x = Math.PI; tip.position.y = -1.48; tip.userData.part = 'tip'; g.add(tip);
+  return g;
+}
+
+let pelletObjs = [], sliced = false, legAnimTarget = null, evidenceLeg = null;
+let glowList = [], pick = { pellet: [], sheath: {}, probe: {} }, lastPellet = null;
+const raycaster = (typeof THREE !== 'undefined') ? new THREE.Raycaster() : null;
+
+// ================= iPad 觸控勘驗工具 =================
+const TOOL_BY_TITLE = {
+  '3D 刀鞘工藝四特徵勘驗': 'sheath',
+  '召州內刀匠：三家作坊比對': 'compare',
+  '游標卡尺讀數與虛擬剖面比對': 'pellet',
+  '找起火點：炭化深度探針與 V 形燒痕': 'probe',
+  '床足合之：3D 斷口物理吻合': 'leg'
+};
+const CHIPS = {
+  sheath: [['① 鞘口', "highlightSheath('mouth')"], ['② 銅箍', "highlightSheath('bands')"], ['③ 鞘尾', "highlightSheath('tip')"], ['④ 漆色', "highlightSheath('lacquer')"]],
+  compare: [['現場刀鞘', "inspectSheath('ev')"], ['左・郭門', "inspectSheath('guo')"], ['中・城東李家', "inspectSheath('li')"], ['右・城西王家', "inspectSheath('wang')"]],
+  pellet: [['🎯 現場過丸', 'inspectPellet(0)'], ['⚪ 丸 1', 'inspectPellet(1)'], ['⚪ 丸 2', 'inspectPellet(2)'], ['⚪ 丸 3', 'inspectPellet(3)'], ['🔪 切開／合起', 'toggleSlice()']],
+  probe: [['📍 床邊探針', "probeFire('bed')"], ['📍 竹籬探針', "probeFire('fence')"], ['📍 行竈旁探針', "probeFire('stove')"]],
+  leg: [['🛏️ 某家的床', "fitLeg('mou')"], ['🛏️ 鄰戶的床', "fitLeg('neighbor')"], ['🛏️ 仇家的床', "fitLeg('enemy')"]]
+};
+const SHEATH_INFO = {
+  ev: '🔎 現場刀鞘（橫放）：雲紋鎏金鞘口、兩道銅箍、如意銅包尾、朱漆',
+  guo: '左・郭門作坊：雲紋鎏金鞘口、兩道銅箍、如意銅包尾、朱漆',
+  li: '中・城東李家：雲紋鎏金鞘口、<b>一道銅箍</b>、如意銅包尾、<b>黑漆</b>',
+  wang: '右・城西王家：<b>素面鐵口</b>、兩道銅箍、<b>圓頭鐵尾</b>、朱漆'
+};
+
+function setText(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
+function showBubble(html) {
+  const b = document.getElementById('evi-bubble'), inner = document.getElementById('evi-bubble-inner');
+  if (!b || !inner) return;
+  inner.innerHTML = html;
+  inner.classList.remove('pop'); void inner.offsetWidth; inner.classList.add('pop');
+  b.classList.remove('hidden');
+}
+function hideBubble() { const b = document.getElementById('evi-bubble'); if (b) b.classList.add('hidden'); }
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast'); if (!t) return;
+  t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+}
+function renderChips(tool) {
+  const box = document.getElementById('evi-chips'); if (!box) return;
+  if (!tool || !CHIPS[tool]) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.innerHTML = CHIPS[tool].map(([label, fn], i) =>
+    `<button data-chip="${i}" onclick="${fn}" class="tap-btn shrink-0 px-3.5 rounded-xl bg-slate-950/85 active:scale-95 border border-amber-400/60 text-amber-100 text-sm font-bold backdrop-blur cursor-pointer transition">${label}</button>`).join('');
+  box.classList.remove('hidden');
+}
+function setActiveChip(i) {
+  document.querySelectorAll('#evi-chips [data-chip]').forEach(b => {
+    const on = Number(b.dataset.chip) === i;
+    b.classList.toggle('bg-amber-400', on); b.classList.toggle('text-slate-950', on);
+    b.classList.toggle('bg-slate-950/85', !on); b.classList.toggle('text-amber-100', !on);
+  });
+}
+function glow(objs) {
+  glowList.forEach(m => { if (m.material && m.material.emissive) m.material.emissive.setHex(0x000000); });
+  glowList = [];
+  (objs || []).forEach(o => o && o.traverse(m => {
+    if (m.material && m.material.emissive) { m.material.emissive.setHex(0x9a5b00); glowList.push(m); }
+  }));
+}
+function handleTap(cx, cy) {
+  if (!raycaster || !renderer) return false;
+  const r = renderer.domElement.getBoundingClientRect();
+  const v = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(v, camera);
+  const hits = raycaster.intersectObjects(rootGroup.children, true);
+  for (const h of hits) {
+    let o = h.object;
+    while (o && o !== rootGroup) { if (o.userData && o.userData.onTap) { o.userData.onTap(); return true; } o = o.parent; }
+  }
+  return false;
+}
+function inspectSheath(id) {
+  glow([pick.sheath[id]]);
+  setActiveChip(['ev', 'guo', 'li', 'wang'].indexOf(id));
+  showBubble(SHEATH_INFO[id]);
+}
+
+function build3DScene(type) {
+  clearGroup();
+  resetCamera();
+
+  // Table base
+  const table = new THREE.Mesh(new THREE.BoxGeometry(7, 0.2, 4), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  table.position.y = -1.6; rootGroup.add(table);
+
+  if (type === 'sheath_single') {
+    const s = makeSheath(0x7f1d1d, 0xf59e0b, 2, 0xf59e0b);
+    s.rotation.z = Math.PI / 2;
+    s.traverse(o => { if (o.userData.part) o.userData.onTap = () => highlightSheath(o.userData.part); });
+    rootGroup.add(s);
+  } else if (type === 'sheath_compare') {
+    const ev = makeSheath(0x7f1d1d, 0xf59e0b, 2, 0xf59e0b);
+    ev.rotation.z = Math.PI / 2; ev.position.set(0, -1.1, 1.0); rootGroup.add(ev);
+    const s1 = makeSheath(0x7f1d1d, 0xf59e0b, 2, 0xf59e0b); s1.position.set(-1.9, 0.1, -0.5); rootGroup.add(s1);
+    const s2 = makeSheath(0x111827, 0xf59e0b, 1, 0xf59e0b); s2.position.set(0, 0.1, -0.5); rootGroup.add(s2);
+    const s3 = makeSheath(0x7f1d1d, 0x94a3b8, 2, 0x94a3b8); s3.position.set(1.9, 0.1, -0.5); rootGroup.add(s3);
+    [['ev', ev], ['guo', s1], ['li', s2], ['wang', s3]].forEach(([id, grp]) => { grp.userData.onTap = () => inspectSheath(id); pick.sheath[id] = grp; });
+  } else if (type === 'pellets') {
+    pelletObjs = []; sliced = false;
+    const specs = [
+      { x: -2.1, r: 0.52, col: 0x92400e, core: 0xd97706 },
+      { x: -0.7, r: 0.39, col: 0x64748b, core: 0x94a3b8 },
+      { x: 0.7,  r: 0.41, col: 0x64748b, core: 0x94a3b8 },
+      { x: 2.1,  r: 0.38, col: 0x64748b, core: 0x94a3b8 }
+    ];
+    specs.forEach(sp => {
+      const g = new THREE.Group(); g.position.set(sp.x, -0.5, 0);
+      const leftH = new THREE.Mesh(new THREE.SphereGeometry(sp.r, 24, 16, 0, Math.PI), new THREE.MeshStandardMaterial({ color: sp.col }));
+      const rightH = new THREE.Mesh(new THREE.SphereGeometry(sp.r, 24, 16, Math.PI, Math.PI), new THREE.MeshStandardMaterial({ color: sp.col }));
+      const core = new THREE.Mesh(new THREE.SphereGeometry(sp.r * 0.6, 16, 16), new THREE.MeshStandardMaterial({ color: sp.core }));
+      g.add(leftH, rightH, core);
+      const pi = pelletObjs.length;
+      g.userData.onTap = () => inspectPellet(pi);
+      pick.pellet.push(g);
+      rootGroup.add(g);
+      pelletObjs.push({ g, leftH, rightH });
+    });
+  } else if (type === 'fire_scene') {
+    // Wall with V-pattern
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.2, 0.2), new THREE.MeshStandardMaterial({ color: 0x78716c }));
+    wall.position.set(0, 0.1, -1.8); rootGroup.add(wall);
+    const vBurn = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.5, 3), new THREE.MeshStandardMaterial({ color: 0x09090b }));
+    vBurn.rotation.z = Math.PI; vBurn.position.set(-1.5, 0.3, -1.68); rootGroup.add(vBurn);
+    // Bed
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.3, 1.3), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+    bed.position.set(-1.5, -0.8, -0.7); bed.userData.onTap = () => probeFire('bed'); rootGroup.add(bed);
+    // Fence
+    const fence = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 0.15), new THREE.MeshStandardMaterial({ color: 0xa16207 }));
+    fence.position.set(1.6, -1.0, -0.8); fence.userData.onTap = () => probeFire('fence'); rootGroup.add(fence);
+    // Stove
+    const stove = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.7, 16), new THREE.MeshStandardMaterial({ color: 0x7c2d12 }));
+    stove.position.set(1.2, -1.15, 0.9); stove.userData.onTap = () => probeFire('stove'); rootGroup.add(stove);
+    // 3 Golden Probes
+    [['bed', [-1.5, -0.4, 0.1], bed], ['fence', [1.6, -0.4, -0.5], fence], ['stove', [1.2, -0.4, 0.4], stove]].forEach(([loc, p, obj]) => {
+      const pr = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7 }));
+      pr.position.set(p[0], p[1], p[2]); rootGroup.add(pr);
+      // 探針很細，加一個看不見的粗圓柱當觸控熱區，手指才點得到
+      const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.3, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+      hit.position.copy(pr.position); hit.userData.onTap = () => probeFire(loc); rootGroup.add(hit);
+      pick.probe[loc] = [pr, obj];
+    });
+  } else if (type === 'bed_leg') {
+    const bedTop = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.25, 1.8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+    bedTop.position.set(0, 0.4, 0); rootGroup.add(bedTop);
+    [[-1.3, -0.5, -0.6], [1.3, -0.5, -0.6], [1.3, -0.5, 0.6]].forEach(p => {
+      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.6, 16), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+      l.position.set(...p); rootGroup.add(l);
+    });
+    const brokenUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.7, 16), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+    brokenUpper.position.set(-1.3, -0.05, 0.6); rootGroup.add(brokenUpper);
+    evidenceLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.85, 16), new THREE.MeshStandardMaterial({ color: 0x292524 }));
+    evidenceLeg.position.set(-1.3, -1.25, 1.3); evidenceLeg.userData.onTap = () => showBubble('🪵 火場取出的「火所發床足」：請點下方「某家／鄰戶／仇家」逐一進行「合之」比對！'); rootGroup.add(evidenceLeg);
+    legAnimTarget = { z: 1.3, y: -1.25 };
+    animCallback = () => {
+      if (!evidenceLeg || !legAnimTarget) return;
+      evidenceLeg.position.z += (legAnimTarget.z - evidenceLeg.position.z) * 0.1;
+      evidenceLeg.position.y += (legAnimTarget.y - evidenceLeg.position.y) * 0.1;
+    };
+  }
+}
+
+// ================= INTERACTIONS =================
+function highlightSheath(part) {
+  const map = {
+    mouth: '① 鞘口：鎏金銅口，刻有精細雲紋。',
+    bands: '② 銅箍：鞘身纏繞「兩道」對稱銅箍。',
+    tip: '③ 鞘尾：如意形銅包尾，收口俐落。',
+    lacquer: '④ 漆色：光澤深沉的「朱漆（紅褐色）」。'
+  };
+  const msg = showCaption ? map[part] : '（測驗模式已關閉文字提示，請直接旋轉 3D 刀鞘觀察記錄！）';
+  setText('sheath-info', msg);
+  glow(rootGroup.children.flatMap(c => { const a = []; c.traverse(o => { if (o.userData.part === part) a.push(o); }); return a; }));
+  setActiveChip(['mouth', 'bands', 'tip', 'lacquer'].indexOf(part));
+  showBubble(msg);
+}
+
+function sunDecision(good) {
+  document.getElementById('sun-msg').innerHTML = good
+    ? '<strong class="text-emerald-700">✅ 正確決策！</strong> 孫登拒絕刑求，命人找回「飛過之丸」進行客觀物證比對，避免屈打成招。'
+    : '<strong class="text-rose-700">❌ 冤案風險！</strong> 刑求逼供只會重演張堤「懼楚掠，自誣言殺」的悲劇，無法取得可信證據。';
+}
+
+function inspectPellet(i) {
+  const data = [
+    { name: '現場過丸', d: '1.62 cm', mat: '陶土', cut: '外殼與內核分層不同' },
+    { name: '囊中丸 1', d: '1.24 cm', mat: '石質', cut: '斷面均勻一致' },
+    { name: '囊中丸 2', d: '1.27 cm', mat: '石質', cut: '斷面均勻一致' },
+    { name: '囊中丸 3', d: '1.23 cm', mat: '石質', cut: '斷面均勻一致' }
+  ][i];
+  glow([pick.pellet[i]]);
+  setActiveChip(i);
+  setText('pellet-readout', `
+    <div class="font-black text-amber-800">📏 游標卡尺量測：${data.name}</div>
+    <div>• 游標卡尺讀數：<strong>${data.d}</strong>（游標精度 0.1 mm＝0.01 cm，直接讀取、不另估讀）</div>
+    <div>• 外觀材質：<strong>${data.mat}</strong>｜虛擬剖面：<strong>${sliced ? data.cut : '（請按「切開剖面」觀察內部！）'}</strong></div>`);
+  lastPellet = i;
+  showBubble(`<b>📏 ${data.name}</b>：直徑 <b>${data.d}</b>｜${data.mat}｜剖面：${sliced ? data.cut : '尚未切開'}`);
+}
+
+function toggleSlice() {
+  sliced = !sliced;
+  pelletObjs.forEach(p => {
+    p.leftH.position.x = sliced ? -0.22 : 0;
+    p.rightH.position.x = sliced ? 0.22 : 0;
+  });
+  if (lastPellet !== null) inspectPellet(lastPellet);
+  else showBubble(sliced ? '🔪 已切開四顆彈丸的虛擬剖面，點一顆彈丸查看斷面！' : '已合起剖面。');
+}
+
+function probeFire(loc) {
+  const info = {
+    bed: '📍 床邊（散落木腳處）：炭化深度 <strong>2.4 cm</strong>（最深！且牆面 V 形燒痕尖端正指此處 ➔ 研判為起火區域，仍須與其他跡證互相印證）',
+    fence: '📍 東側竹籬：炭化深度 <strong>0.5 cm</strong>（火勢蔓延處）',
+    stove: '📍 行竈旁：炭化深度 <strong>0.3 cm</strong>（最淺，非起火點）'
+  };
+  setText('fire-readout', info[loc]);
+  glow(pick.probe[loc] || []);
+  setActiveChip(['bed', 'fence', 'stove'].indexOf(loc));
+  showBubble(info[loc]);
+}
+
+function fitLeg(who) {
+  const res = {
+    mou: { z: 1.4, y: -1.25, txt: '🛏️ 某家的床：<strong>四足完好</strong>，無斷口可合，排除某家！' },
+    neighbor: { z: 0.9, y: -0.95, txt: '🛏️ 鄰戶的床：一足雖斷，但斷口齒痕<strong>不合（28%）</strong>，排除！' },
+    enemy: { z: 0.6, y: -0.82, txt: '🛏️ 仇家的床：<strong>合之，皆是（吻合 100%）！</strong>斷口物理吻合（個別特徵）揭穿嫁禍！' }
+  }[who];
+  legAnimTarget = { z: res.z, y: res.y };
+  setText('leg-readout', res.txt);
+  setActiveChip(['mou', 'neighbor', 'enemy'].indexOf(who));
+  showBubble(res.txt);
+}
+
+// ================= OVERLAYS =================
+function renderFireSimOverlay() {
+  const ov = document.getElementById('interactive-overlay');
+  ov.classList.remove('hidden');
+  ov.innerHTML = `
+    <div class="max-w-xl w-full bg-slate-900 border border-orange-500/50 rounded-2xl p-5 space-y-4 text-slate-100">
+      <div class="flex flex-wrap gap-2 justify-between items-center">
+        <h3 class="font-black text-orange-400 text-base">🔥 低溫著火雙線交叉模擬器（程琳案 vs. 錢冶案）</h3>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="setSim(10)" class="tap-btn px-3 py-2 rounded-xl bg-orange-500 active:bg-orange-400 text-slate-950 text-sm font-bold cursor-pointer">程琳案 (10cm)</button>
+          <button onclick="setSim(120)" class="tap-btn px-3 py-2 rounded-xl bg-sky-500 active:bg-sky-400 text-slate-950 text-sm font-bold cursor-pointer">錢冶案 (120cm)</button>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-300">熱源與木材距離：<span id="sim-dist-lbl" class="text-amber-300">10 cm</span></label>
+        <div class="flex items-center gap-2 mt-1"><button onclick="stepSim(-10)" class="tap-btn rounded-xl bg-slate-800 active:bg-slate-700 text-lg font-black cursor-pointer">－</button><input id="sim-dist" type="range" min="10" max="150" value="10" oninput="updateSim()" class="big flex-1 accent-orange-500"><button onclick="stepSim(10)" class="tap-btn rounded-xl bg-slate-800 active:bg-slate-700 text-lg font-black cursor-pointer">＋</button></div>
+      </div>
+      <canvas id="sim-canvas" width="520" height="220" class="w-full rounded-xl bg-slate-950 border border-slate-800"></canvas>
+      <div id="sim-result" class="p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs leading-relaxed"></div>
+      <p class="text-[11px] text-slate-400">＊教學簡化模型：只考慮距離與烘烤年數，未納入通風、木材含水率與用火頻率；所有數值為教學設定。</p>
+    </div>`;
+  updateSim();
+}
+
+function stepSim(d) { const el = document.getElementById('sim-dist'); el.value = Math.max(10, Math.min(150, Number(el.value) + d)); updateSim(); }
+function setSim(v) { document.getElementById('sim-dist').value = v; updateSim(); }
+function updateSim() {
+  const d = Number(document.getElementById('sim-dist').value);
+  document.getElementById('sim-dist-lbl').textContent = d + ' cm';
+  const surfTemp = Math.round(35 + 165 * Math.exp(-d / 45)); // ~167C at 10cm（約第 14 年交叉）, ~46C at 120cm（20 年內不交叉）
+  const c = document.getElementById('sim-canvas'), ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  // Axes
+  ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(45, 20); ctx.lineTo(45, 190); ctx.lineTo(495, 190); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+  ctx.fillText('溫度 (°C)', 6, 16); ctx.fillText('烘烤年數 (0 → 20 年)', 360, 210);
+  // Line 1: Wood ignition threshold dropping over years (260 -> 140C)
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5; ctx.beginPath();
+  let crossYr = null;
+  for (let yr = 0; yr <= 20; yr++) {
+    const thr = 260 - 120 * (1 - Math.exp(-yr / 9));
+    const x = 45 + (yr / 20) * 440;
+    const y = 190 - (thr / 300) * 165;
+    yr === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    if (crossYr === null && surfTemp >= thr) crossYr = yr;
+  }
+  ctx.stroke();
+  // Line 2: Constant surface temp
+  const sy = 190 - (surfTemp / 300) * 165;
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(45, sy); ctx.lineTo(485, sy); ctx.stroke();
+  ctx.fillStyle = '#f59e0b'; ctx.fillText('— 木材起火門檻（隨年數下降）', 60, 32);
+  ctx.fillStyle = '#38bdf8'; ctx.fillText(`— 木板穩定表面溫度（${surfTemp}°C）`, 260, 32);
+
+  document.getElementById('sim-result').innerHTML = crossYr !== null
+    ? `<strong class="text-orange-400">🔥 模擬結果：約第 ${crossYr} 年兩線交叉引發「低溫著火」！</strong>（對應〈程琳圖火〉：緊貼歲久、天災意外，不可罪人。）`
+    : `<strong class="text-sky-300">❄️ 模擬結果：木板溫度僅 ${surfTemp}°C，20 年內永不交叉！</strong>（對應〈錢冶取證〉：排除行竈意外，轉查人為縱火。）`;
+}
+
+function renderHandwritingOverlay() {
+  const ov = document.getElementById('interactive-overlay');
+  ov.classList.remove('hidden');
+  const card = (title, tilt, dot, gap, hook, highlight) => `
+    <div class="h-full p-3 rounded-xl ${highlight ? 'bg-amber-50 border-2 border-rose-500' : 'bg-amber-50/90 border border-slate-300'} text-slate-900">
+      <div class="text-xs font-black mb-2 ${highlight ? 'text-rose-700' : 'text-slate-700'}">${title}</div>
+      <svg viewBox="0 0 180 86" class="w-full bg-white rounded border border-amber-200">
+        <g transform="skewX(${tilt})" stroke="#1e293b" stroke-width="4" stroke-linecap="round" fill="none">
+          <!-- 二 -->
+          <line x1="25" y1="30" x2="62" y2="28" />
+          <line x1="18" y1="58" x2="70" y2="55" />
+          <!-- 京 -->
+          ${dot === 'slant' ? '<line x1="126" y1="12" x2="119" y2="22" />' : '<line x1="124" y1="12" x2="124" y2="21" />'}
+          <line x1="98" y1="26" x2="152" y2="24" />
+          <!-- 口 -->
+          <polyline points="108,35 108,52 142,52 142,${gap ? '39' : '35'} ${gap ? '137,35' : '108,35'}" />
+          ${gap ? '<line x1="108" y1="35" x2="133" y2="35" />' : ''}
+          <!-- 小 -->
+          <path d="M125,52 L125,74 ${hook ? 'L117,69' : ''}" />
+          <line x1="110" y1="60" x2="102" y2="70" />
+          <line x1="140" y1="60" x2="148" y2="70" />
+        </g>
+      </svg>
+    </div>`;
+
+  hwCards = [
+    card('📄 謗書（匿名投書・標準樣本）', -10, 'slant', true, true, true),
+    card('儒生甲的箋（對照樣本）', 0, 'vert', false, false, false),
+    card('能讀《二京賦》之師乙的箋（自然樣本）', -9, 'slant', true, true, false),
+    card('儒生丙的箋（干擾項）', -10, 'vert', false, false, false)
+  ];
+  ov.innerHTML = `
+    <div class="max-w-2xl w-full bg-slate-900 border border-amber-500/40 rounded-2xl p-5 space-y-3">
+      <div class="text-amber-300 font-black text-base">🔎 筆跡比對桌：「二京」四項書寫習慣</div>
+      <p class="text-xs text-slate-300">比對項目：①字的傾斜（向右傾）、②「京」首點（斜長撇點）、③「口」右上角（留缺口不封）、④「小」豎畫收筆（有鉤）。</p>
+      <p class="text-sm font-bold text-sky-300">👉 點任一張箋，就能和謗書並排放大比對</p>
+      <div class="grid grid-cols-2 gap-3">
+        ${hwCards.map((c, i) => `<div onclick="hwZoom(${i})" class="cursor-pointer active:scale-[0.98] transition">${c}</div>`).join('')}
+      </div>
+    </div>`;
+}
+let hwCards = [];
+function hwZoom(i) {
+  const m = document.getElementById('hw-modal');
+  const pair = i === 0 ? [hwCards[0]] : [hwCards[0], hwCards[i]];
+  m.innerHTML = `
+    <div class="max-w-5xl mx-auto space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-amber-300 font-black text-base">🔎 並排放大比對：①傾斜 ②「京」首點 ③「口」右上角 ④「小」收筆鉤</div>
+        <button onclick="closeHw()" class="tap-btn px-4 rounded-xl bg-amber-400 active:bg-amber-300 text-slate-950 font-black cursor-pointer">✕ 關閉</button>
+      </div>
+      <div class="grid grid-cols-1 ${pair.length > 1 ? 'md:grid-cols-2' : ''} gap-4">${pair.join('')}</div>
+    </div>`;
+  m.classList.remove('hidden');
+}
+function closeHw() { const m = document.getElementById('hw-modal'); m.classList.add('hidden'); m.innerHTML = ''; }
+
+// ================= QUIZ & CERT =================
+function renderQuiz(key) {
+  const qs = QUIZZES[key];
+  const box = document.getElementById('quiz-box');
+  box.innerHTML = qs.map((item, idx) => `
+    <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
+      <div class="font-bold text-slate-900">${item.q}</div>
+      ${item.opts.map((o, oi) => `<label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="q${idx}" value="${oi}"><span>${o}</span></label>`).join('')}
+    </div>
+  `).join('') + `
+    <button onclick="gradeQuiz('${key}')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black cursor-pointer">✅ 提交快測並產出結案證明</button>
+    <div id="quiz-res"></div>`;
+}
+
+function gradeQuiz(key) {
+  const qs = QUIZZES[key];
+  let score = 0;
+  qs.forEach((item, idx) => {
+    const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+    if (sel && Number(sel.value) === item.a) score++;
+  });
+  const res = document.getElementById('quiz-res');
+  if (score === qs.length) {
+    doneMap[key] = new Date().toLocaleString('zh-TW');
+    lsSet('gk-done', JSON.stringify(doneMap));
+    res.innerHTML = `
+      <div class="p-4 rounded-2xl bg-slate-900 text-amber-100 border-2 border-amber-400 space-y-1.5 text-center">
+        <div class="text-emerald-400 font-black text-base">🏆 結案證明（6 / 6 全對通過）</div>
+        <div class="font-bold text-white">${CASES[currentCase].name}</div>
+        <div class="text-amber-300 font-bold">探案員：${studentLabel}</div>
+        <div class="text-[11px] text-slate-400">完成時間：${doneMap[key]}</div>
+        <div class="text-[11px] text-sky-300 pt-1">📸 請截圖此畫面，上傳至因材網「作業檔案繳交」！</div>
+      </div>`;
+  } else {
+    res.innerHTML = `<div class="p-3 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 font-bold">目前答對 ${score} / ${qs.length} 題，請與典籍查核員再確認原文後重試！</div>`;
+  }
+}
+</script>
+</body>
+</html>

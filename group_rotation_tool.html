@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>古籍偵探事務所──阿克伯的斷案教室｜8 組雙站輪轉與課堂控時工具</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; background: #020617; color: #f8fafc; }
+    @keyframes pulseBorder { 0%, 100% { border-color: #f43f5e; } 50% { border-color: #fbbf24; } }
+    .timeup-flash { animation: pulseBorder 0.8s infinite; border-width: 2px !important; }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-6">
+
+  <div class="max-w-7xl mx-auto space-y-5">
+    <!-- HEADER -->
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+      <div>
+        <div class="text-xs font-bold text-emerald-400">新北市 115 年度數位學習創新教案・高中一年級彈性學習微課程（新科技組｜4 節課 200 分鐘｜8 組 × 4 人）</div>
+        <h1 class="text-xl sm:text-2xl font-black text-white">🔄 古籍偵探事務所──阿克伯的斷案教室｜四學雙站輪轉與控時看板</h1>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-bold">
+        <a href="./class_slides_4lessons.html" target="_blank" class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 no-underline">📊 互動簡報</a>
+        <a href="./index.html" target="_blank" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 no-underline">⚖️ 3D 實驗室</a>
+        <button onclick="toggleProjector()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer">🖥️ 投影大字模式</button>
+        <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 cursor-pointer">📥 匯出職務與徽章 CSV</button>
+      </div>
+    </header>
+
+    <!-- TIMEUP BANNER -->
+    <div id="timeup-banner" class="hidden rounded-2xl bg-rose-500/20 border-2 border-rose-400 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-base sm:text-lg font-black text-amber-300">⏰ 本階段時間到！請依輪轉表切換下一階段，並將「四職務紙卡」順時針傳給下一位同學！</div>
+      <button onclick="dismissBanner()" class="px-4 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">知道了</button>
+    </div>
+
+    <!-- TIMER & 4-LESSON PRESETS -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div id="timer-card" class="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="timer-label" class="text-sm sm:text-base font-bold text-amber-300">第 1 節｜組內共學・第一站（第 1 輪｜單組 A 雙組 B）</div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button onclick="startTimer()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer">▶ 開始</button>
+            <button onclick="pauseTimer()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold cursor-pointer">⏸ 暫停</button>
+            <button onclick="resetTimer()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">↺ 重設</button>
+            <button onclick="adjustSecs(60)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold cursor-pointer">＋1分</button>
+            <button onclick="adjustSecs(-60)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold cursor-pointer">－1分</button>
+            <button id="btn-sound" onclick="toggleSound()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-emerald-300 font-bold cursor-pointer">🔔 鈴聲：開</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-4">
+          <div id="timer-display" class="text-6xl sm:text-7xl font-black text-center tracking-wider text-amber-400 py-1">28:00</div>
+        </div>
+
+        <!-- 進度條 -->
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-500" style="width: 100%"></div>
+        </div>
+
+        <!-- 4節課 200 分鐘一鍵階段按鈕（完全對齊教案） -->
+        <div class="space-y-2 text-xs">
+          <div class="flex flex-wrap gap-1.5 items-center"><span class="text-slate-400 font-bold w-16">第 1 節 (50')</span>
+            <button onclick="setPreset('第 1 節｜自學診斷與引起動機（資源 1、2）', 8, 1)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">自學導入 8'</button>
+            <button onclick="setPreset('第 1 節｜組內共學・第一站（第 1 輪｜資源 3）', 28, 1)" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer">第一站 28'</button>
+            <button onclick="setPreset('第 1 節｜教師導學（科學概念＋鄭克按語評析）', 14, 1)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">導學 14'</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 items-center"><span class="text-slate-400 font-bold w-16">第 2 節 (50')</span>
+            <button onclick="setPreset('第 2 節｜組內共學・第二站輪轉（第 2 輪｜資源 3）', 22, 2)" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer">第二站 22'</button>
+            <button onclick="setPreset('第 2 節｜論證與五段式擬判詞（上傳討論區主題 1）', 12, 2)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">擬判詞 12'</button>
+            <button onclick="setPreset('第 2 節｜組間互學・判詞畫廊數位互評（主題 1）', 10, 2)" class="px-2.5 py-1 rounded bg-pink-500/20 text-pink-300 border border-pink-500/40 cursor-pointer">互評 10'</button>
+            <button onclick="setPreset('第 2 節｜3D 結案快測（資源 4）與刑訴第 156 條', 6, 2)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">快測 6'</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 items-center"><span class="text-slate-400 font-bold w-16">第 3 節 (50')</span>
+            <button onclick="setPreset('第 3 節｜自學診斷與火場導入（資源 6、7）', 8, 3)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">自學導入 8'</button>
+            <button onclick="setPreset('第 3 節｜組內共學・第一站（第 3 輪｜資源 8）', 28, 3)" class="px-2.5 py-1 rounded bg-orange-500/20 text-orange-300 border border-orange-500/40 cursor-pointer">第一站 28'</button>
+            <button onclick="setPreset('第 3 節｜教師導學（程琳 vs. 錢冶＋對偶按語）', 14, 3)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">導學 14'</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 items-center"><span class="text-slate-400 font-bold w-16">第 4 節 (50')</span>
+            <button onclick="setPreset('第 4 節｜組內共學・第二站輪轉（第 4 輪｜資源 8）', 20, 4)" class="px-2.5 py-1 rounded bg-orange-500/20 text-orange-300 border border-orange-500/40 cursor-pointer">第二站 20'</button>
+            <button onclick="setPreset('第 4 節｜論證與五段式擬判詞（上傳討論區主題 2）', 10, 4)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">擬判詞 10'</button>
+            <button onclick="setPreset('第 4 節｜組間互學・判詞數位互評與統整（主題 2）', 8, 4)" class="px-2.5 py-1 rounded bg-pink-500/20 text-pink-300 border border-pink-500/40 cursor-pointer">互評 8'</button>
+            <button onclick="setPreset('第 4 節｜3D 快測（資源 9）＋單元評量（資源 10）＋ORID（資源 11）', 12, 4)" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">診斷+ORID 12'</button>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center pt-1 border-t border-slate-800">
+            <span class="text-slate-400 font-bold">自訂倒數：</span>
+            <input id="custom-mins" type="number" min="1" max="120" value="5" class="w-16 px-2 py-1 rounded bg-slate-950 border border-slate-700 text-white text-center" />
+            <span class="text-slate-400">分鐘</span>
+            <button onclick="applyCustomTimer()" class="px-2.5 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold cursor-pointer">套用自訂時間</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROUND & DRAWER -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-slate-400">🔄 目前輪次（四職務紙卡自動順時針輪換）</div>
+          <div class="grid grid-cols-4 gap-1.5 text-xs font-black">
+            <button onclick="setRound(1)" id="rbtn-1" class="py-2 rounded-xl bg-amber-400 text-slate-950 cursor-pointer">第1輪</button>
+            <button onclick="setRound(2)" id="rbtn-2" class="py-2 rounded-xl bg-slate-800 text-slate-300 cursor-pointer">第2輪</button>
+            <button onclick="setRound(3)" id="rbtn-3" class="py-2 rounded-xl bg-slate-800 text-slate-300 cursor-pointer">第3輪</button>
+            <button onclick="setRound(4)" id="rbtn-4" class="py-2 rounded-xl bg-slate-800 text-slate-300 cursor-pointer">第4輪</button>
+          </div>
+          <div id="round-desc" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+            <strong class="text-amber-300">第 1 輪（第 1 節｜第 1 案）</strong><br>
+            單數組（1、3、5、7 組）➔ 關卡 A〈司馬悅視鞘〉<br>
+            雙數組（2、4、6、8 組）➔ 關卡 B〈孫登比丸〉
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-sky-300">
+            <span>⚖️ 公堂不重複抽組發表器</span>
+            <span id="draw-count" class="text-slate-400">已抽 0 / 8 組</span>
+          </div>
+          <div id="draw-result" class="text-lg font-black text-amber-400 text-center py-1">尚未抽組</div>
+          <div class="flex gap-2">
+            <button onclick="drawGroup()" class="flex-1 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer">🎲 抽一組發表</button>
+            <button onclick="resetDraw()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer">重置</button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400">
+          <strong class="text-emerald-300">💡 四職務順時針口令：</strong><br>
+          操作員 ➔ 書吏 ➔ 典籍查核員 ➔ 彙整員（4 節課結束每人完整歷任 4 種角色）
+        </div>
+      </div>
+    </section>
+
+    <!-- ROSTER TABLE (8 GROUPS x 4 STUDENTS = 32) -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base font-black text-white">📋 雙站輪轉、四職務分配與討論區互評配對表（預設高一 8 組 × 4 人＝32 人）</h2>
+        <div class="flex gap-2">
+          <button onclick="toggleRosterEdit()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 cursor-pointer">✏️ 編輯班級名單</button>
+          <button onclick="resetBadges()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">歸零徽章</button>
+        </div>
+      </div>
+      <div id="roster-editor" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-700 space-y-2 text-xs">
+        <p class="text-slate-400">每行輸入一組（建議 8 行、每行 4 人，以逗號分隔；變更後自動儲存於本機瀏覽器）：</p>
+        <textarea id="roster-text" rows="8" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-2 text-slate-100 font-mono"></textarea>
+        <div class="flex gap-2">
+          <button onclick="applyRoster()" class="px-4 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black cursor-pointer">套用新名單</button>
+          <button onclick="restoreDefaultRoster()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-bold cursor-pointer">還原預設 8 組</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400">
+              <th class="py-2 px-2">組別</th>
+              <th class="py-2 px-2">本輪站別</th>
+              <th class="py-2 px-2">🎮 操作員</th>
+              <th class="py-2 px-2">✍️ 書吏</th>
+              <th class="py-2 px-2">📚 典籍查核員</th>
+              <th class="py-2 px-2">🗣️ 彙整員</th>
+              <th class="py-2 px-2">💬 討論區互評對象</th>
+              <th class="py-2 px-2 text-center">🏅 進度／徽章</th>
+            </tr>
+          </thead>
+          <tbody id="group-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+<script>
+const DEFAULT_GROUPS = [
+  ['01號同學','02號同學','03號同學','04號同學'],
+  ['05號同學','06號同學','07號同學','08號同學'],
+  ['09號同學','10號同學','11號同學','12號同學'],
+  ['13號同學','14號同學','15號同學','16號同學'],
+  ['17號同學','18號同學','19號同學','20號同學'],
+  ['21號同學','22號同學','23號同學','24號同學'],
+  ['25號同學','26號同學','27號同學','28號同學'],
+  ['29號同學','30號同學','31號同學','32號同學']
+];
+
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+let groups = lsGet('gk-groups-8') || DEFAULT_GROUPS.map(g => [...g]);
+let badges = lsGet('gk-badges-8') || groups.map(() => 0);
+if (badges.length !== groups.length) badges = groups.map(() => 0);
+
+let round = 1, secs = 28 * 60, baseSecs = 28 * 60, timerId = null, drawn = [], soundOn = true;
+
+const ROUND_DESC = {
+  1: '<strong class="text-amber-300">第 1 輪（第 1 節｜第 1 案）</strong><br>單數組（1、3、5、7 組）➔ 關卡 A〈司馬悅視鞘〉<br>雙數組（2、4、6、8 組）➔ 關卡 B〈孫登比丸〉',
+  2: '<strong class="text-amber-300">第 2 輪（第 2 節｜第 1 案換站）</strong><br>單數組（1、3、5、7 組）➔ 關卡 B〈孫登比丸〉<br>雙數組（2、4、6、8 組）➔ 關卡 A〈司馬悅視鞘〉',
+  3: '<strong class="text-orange-300">第 3 輪（第 3 節｜第 5 案）</strong><br>單數組（1、3、5、7 組）➔ 關卡 A〈錢冶×程琳〉<br>雙數組（2、4、6、8 組）➔ 關卡 B〈國淵比書〉',
+  4: '<strong class="text-orange-300">第 4 輪（第 4 節｜第 5 案換站）</strong><br>單數組（1、3、5、7 組）➔ 關卡 B〈國淵比書〉<br>雙數組（2、4、6、8 組）➔ 關卡 A〈錢冶×程琳〉'
+};
+
+function getStation(gIdx, r) {
+  const isOdd = (gIdx % 2 === 0);
+  if (r === 1) return isOdd ? '關卡A 司馬悅視鞘' : '關卡B 孫登比丸';
+  if (r === 2) return isOdd ? '關卡B 孫登比丸' : '關卡A 司馬悅視鞘';
+  if (r === 3) return isOdd ? '關卡A 錢冶×程琳' : '關卡B 國淵比書';
+  return isOdd ? '關卡B 國淵比書' : '關卡A 錢冶×程琳';
+}
+
+function renderTable() {
+  const tb = document.getElementById('group-tbody');
+  tb.innerHTML = groups.map((members, gi) => {
+    const shift = (round - 1) % 4;
+    const roleMember = i => members[(i + shift) % members.length] || '（書吏兼）';
+    const st = getStation(gi, round);
+    const peer = ((gi + 1) % groups.length) + 1;
+    const isA = st.includes('關卡A');
+    return `
+      <tr class="hover:bg-slate-800/40">
+        <td class="py-2.5 px-2 font-black text-amber-400">第 ${gi + 1} 組</td>
+        <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-md text-xs font-bold ${isA ? 'bg-amber-500/20 text-amber-300' : 'bg-sky-500/20 text-sky-300'}">${st}</span></td>
+        <td class="py-2.5 px-2 font-bold text-white">${roleMember(0)}</td>
+        <td class="py-2.5 px-2 text-slate-200">${roleMember(1)}</td>
+        <td class="py-2.5 px-2 text-slate-200">${roleMember(2)}</td>
+        <td class="py-2.5 px-2 text-slate-200">${roleMember(3)}</td>
+        <td class="py-2.5 px-2 text-pink-300 font-bold">互評第 ${peer} 組</td>
+        <td class="py-2.5 px-2 text-center">
+          <button onclick="addBadge(${gi})" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold text-xs cursor-pointer">🏅 ${badges[gi]} ＋1</button>
+        </td>
+      </tr>`;
+  }).join('');
+  document.getElementById('draw-count').textContent = `已抽 ${drawn.length} / ${groups.length} 組`;
+}
+
+function addBadge(gi) {
+  badges[gi]++;
+  lsSet('gk-badges-8', JSON.stringify(badges));
+  renderTable();
+}
+function resetBadges() {
+  badges = groups.map(() => 0);
+  lsSet('gk-badges-8', JSON.stringify(badges));
+  renderTable();
+}
+
+function setRound(r) {
+  round = r;
+  [1,2,3,4].forEach(n => {
+    const b = document.getElementById('rbtn-' + n);
+    b.className = 'py-2 rounded-xl cursor-pointer ' + (n === r ? 'bg-amber-400 text-slate-950 font-black' : 'bg-slate-800 text-slate-300');
+  });
+  document.getElementById('round-desc').innerHTML = ROUND_DESC[r];
+  renderTable();
+}
+
+function setPreset(label, mins, r) {
+  dismissBanner();
+  document.getElementById('timer-label').textContent = label;
+  baseSecs = mins * 60; secs = baseSecs;
+  pauseTimer(); updateTimerUI(); setRound(r);
+}
+function applyCustomTimer() {
+  const m = Math.max(1, Math.min(120, parseInt(document.getElementById('custom-mins').value || '5', 10)));
+  dismissBanner();
+  document.getElementById('timer-label').textContent = `自訂計時｜${m} 分鐘（第 ${round} 輪）`;
+  baseSecs = m * 60; secs = baseSecs;
+  pauseTimer(); updateTimerUI();
+}
+function adjustSecs(delta) {
+  secs = Math.max(0, secs + delta);
+  if (secs > baseSecs) baseSecs = secs;
+  updateTimerUI();
+}
+function updateTimerUI() {
+  const m = String(Math.floor(secs / 60)).padStart(2, '0');
+  const s = String(secs % 60).padStart(2, '0');
+  const disp = document.getElementById('timer-display');
+  disp.textContent = `${m}:${s}`;
+  disp.className = 'text-6xl sm:text-7xl font-black text-center tracking-wider py-1 ' + (secs <= 60 ? 'text-rose-400' : 'text-amber-400');
+  const pct = baseSecs > 0 ? Math.max(0, Math.min(100, (secs / baseSecs) * 100)) : 0;
+  document.getElementById('timer-bar').style.width = pct + '%';
+}
+function playChime() {
+  if (!soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.18 + 0.5);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.18);
+      osc.stop(ctx.currentTime + idx * 0.18 + 0.55);
+    });
+  } catch (e) {}
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('btn-sound').textContent = soundOn ? '🔔 鈴聲：開' : '🔕 鈴聲：關';
+}
+function dismissBanner() {
+  document.getElementById('timeup-banner').classList.add('hidden');
+  document.getElementById('timer-card').classList.remove('timeup-flash');
+}
+function startTimer() {
+  if (timerId) return;
+  dismissBanner();
+  timerId = setInterval(() => {
+    if (secs > 0) { secs--; updateTimerUI(); }
+    else {
+      pauseTimer();
+      playChime();
+      document.getElementById('timeup-banner').classList.remove('hidden');
+      document.getElementById('timer-card').classList.add('timeup-flash');
+    }
+  }, 1000);
+}
+function pauseTimer() { clearInterval(timerId); timerId = null; }
+function resetTimer() { pauseTimer(); dismissBanner(); secs = baseSecs; updateTimerUI(); }
+
+function drawGroup() {
+  const avail = groups.map((_, i) => i + 1).filter(n => !drawn.includes(n));
+  if (!avail.length) { document.getElementById('draw-result').textContent = '全數 8 組皆已抽完！請按重置'; return; }
+  const pick = avail[Math.floor(Math.random() * avail.length)];
+  drawn.push(pick);
+  const members = groups[pick - 1];
+  const shift = (round - 1) % 4;
+  const presenter = members[(3 + shift) % members.length] || '彙整員';
+  document.getElementById('draw-result').textContent = `🎉 請 第 ${pick} 組（${presenter}）發表！`;
+  document.getElementById('draw-count').textContent = `已抽 ${drawn.length} / ${groups.length} 組`;
+}
+function resetDraw() {
+  drawn = [];
+  document.getElementById('draw-result').textContent = '尚未抽組';
+  document.getElementById('draw-count').textContent = `已抽 0 / ${groups.length} 組`;
+}
+
+function toggleProjector() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+
+function toggleRosterEdit() {
+  const el = document.getElementById('roster-editor');
+  el.classList.toggle('hidden');
+  if (!el.classList.contains('hidden')) document.getElementById('roster-text').value = groups.map(g => g.join(',')).join('\n');
+}
+function applyRoster() {
+  const lines = document.getElementById('roster-text').value.trim().split('\n').filter(Boolean);
+  if (!lines.length) return;
+  groups = lines.map(l => l.split(/[,，]/).map(x => x.trim()).filter(Boolean));
+  badges = groups.map(() => 0);
+  lsSet('gk-groups-8', JSON.stringify(groups));
+  lsSet('gk-badges-8', JSON.stringify(badges));
+  resetDraw();
+  toggleRosterEdit(); renderTable();
+}
+function restoreDefaultRoster() {
+  groups = DEFAULT_GROUPS.map(g => [...g]);
+  badges = groups.map(() => 0);
+  lsDel('gk-groups-8');
+  lsDel('gk-badges-8');
+  document.getElementById('roster-text').value = groups.map(g => g.join(',')).join('\n');
+  resetDraw(); renderTable();
+}
+
+function exportCSV() {
+  let csv = '\uFEFF組別,第1輪站別,第1輪操作員,第2輪操作員,第3輪操作員,第4輪操作員,討論區互評對象,鑑識徽章數\n';
+  groups.forEach((m, gi) => {
+    const peer = ((gi + 1) % groups.length) + 1;
+    csv += `第${gi+1}組,${getStation(gi,1)},${m[0]||''},${m[1]||''},${m[2]||''},${m[3]||''},第${peer}組,${badges[gi]}\n`;
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = '古籍偵探事務所──阿克伯的斷案教室_8組輪轉紀錄.csv';
+  a.click();
+}
+
+renderTable(); updateTimerUI();
+</script>
+</body>
+</html>

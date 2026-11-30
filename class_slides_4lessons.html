@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>古籍偵探事務所──阿克伯的斷案教室｜4 節課上課互動簡報（16 頁）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; background: #020617; color: #f8fafc; overflow: hidden; }
+    .serif { font-family: 'Noto Serif TC', serif; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="h-12 bg-slate-950 border-b border-slate-800 px-4 flex items-center justify-between text-xs shrink-0">
+    <div class="flex items-center gap-2">
+      <span class="font-black text-amber-400">⚖️ 古籍偵探事務所──阿克伯的斷案教室</span>
+      <span id="slide-lesson-tag" class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-bold">課程總覽</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="slide-num" class="font-bold text-slate-400">1 / 16</span>
+      <a href="./group_rotation_tool.html" target="_blank" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold no-underline">🔄 輪轉工具</a>
+      <a href="./index.html" target="_blank" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 font-bold no-underline">⚖️ 3D 實驗室</a>
+    </div>
+  </header>
+
+  <!-- SLIDE CANVAS -->
+  <main id="slide-stage" class="flex-1 flex items-center justify-center p-6 sm:p-10 bg-[radial-gradient(ellipse_at_top,_rgba(30,58,138,0.3),_rgba(2,6,23,1)_75%)] overflow-y-auto"></main>
+
+  <!-- BOTTOM NAV -->
+  <footer class="h-14 bg-slate-950 border-t border-slate-800 px-6 flex items-center justify-between shrink-0">
+    <button onclick="move(-1)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">◀ 上一頁 (←)</button>
+    <div id="dots" class="hidden sm:flex gap-1.5"></div>
+    <button onclick="move(1)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">下一頁 (→) ▶</button>
+  </footer>
+
+<script>
+const SLIDES = [
+  {
+    tag: 'P1｜課程總覽（4 節課 200 分鐘）',
+    html: `<div class="max-w-4xl text-center space-y-5">
+      <div class="inline-block px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-sm font-bold">新北市 115 年度數位學習創新教案・高中一年級彈性學習微課程（新科技組）</div>
+      <h1 class="text-4xl sm:text-5xl font-black serif leading-tight">古籍偵探事務所──<span class="text-amber-400">阿克伯的斷案教室</span></h1>
+      <p class="text-lg text-slate-300">Web 3D 鑑識實驗室 × 因材網四學模式 × 南宋鄭克《折獄龜鑑》</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left pt-4">
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-amber-500/30">
+          <div class="text-amber-400 font-black">第 1–2 節（100 分）｜第 1 案「一鞘一丸」</div>
+          <p class="text-sm text-slate-300 mt-1">〈司馬悅視鞘〉工藝溯源 × 〈孫登比丸〉卡尺讀數與剖面排除</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-orange-500/30">
+          <div class="text-orange-400 font-black">第 3–4 節（100 分）｜第 5 案「火跡與字跡」</div>
+          <p class="text-sm text-slate-300 mt-1">〈錢冶取證〉×〈程琳圖火〉火場物理與斷口 × 〈國淵比書〉書寫習慣</p>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    tag: 'P2｜開課就位：8 組四學 × 雙站輪轉 × AI 公約',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-amber-400 serif">課堂開機三步驟與 8 組四職務分工</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-700"><div class="font-black text-sky-300 mb-1">1. OpenID 登入因材網</div>點選「我的任務 → 本課程包 → 前往任務」，檢視課前【資源 1、2】自學結果（未預習者同步補讀）。</div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-700"><div class="font-black text-amber-300 mb-1">2. 8 組 × 4 人領取職務紙卡</div>操作員、書吏、典籍查核員、彙整員；單數組（1/3/5/7）先 A、雙數組（2/4/6/8）先 B，每輪順時針輪換！</div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-700"><div class="font-black text-emerald-300 mb-1">3. AI 學伴「e 度」公約</div>✅ 限查文言詞義與科學名詞<br>❌ 嚴禁代寫推論與判詞<br>🔍 須由典籍查核員回扣原文驗證</div>
+      </div>
+    </div>`
+  },
+  {
+    tag: 'P3｜第 1 節：自學診斷與引起動機（8 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <div class="text-sm font-bold text-sky-300">【學生自學診斷】檢視因材網【資源 2】班級作答統計 → 3 分鐘澄清高錯詞義</div>
+      <h2 class="text-3xl sm:text-4xl font-black serif text-white">錢在張堤家，他也認罪了——案子能直接結案嗎？</h2>
+      <blockquote class="p-5 rounded-2xl bg-slate-900 border-l-4 border-amber-400 text-lg serif text-amber-100 leading-relaxed">
+        「有上蔡董毛奴，賫錢五千，死於道路。或疑張堤行劫，又於堤家得錢五千。堤懼楚掠，自誣言殺。」
+      </blockquote>
+      <div class="grid grid-cols-2 gap-4 text-sm">
+        <div class="p-4 rounded-xl bg-rose-500/15 border border-rose-400/40"><strong>疑點一：</strong>五千錢是「種類物」，沒有記號，能證明就是毛奴的錢嗎？</div>
+        <div class="p-4 rounded-xl bg-rose-500/15 border border-rose-400/40"><strong>疑點二：</strong>張堤是「懼楚掠（怕拷打）」才「自誣」，自白能當唯一證據嗎？</div>
+      </div>
+    </div>`
+  },
+  {
+    tag: 'P4｜第 1 節：組內共學・第一站（28 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-amber-400 serif">第一站雙站開工（因材網【資源 3】3D 實驗室第 1 案）</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
+        <div class="p-5 rounded-2xl bg-slate-900 border border-amber-500/50 space-y-2">
+          <div class="text-lg font-black text-amber-300">單數組（1/3/5/7）｜關卡 A〈司馬悅視鞘〉</div>
+          <p>• 讀卷：用「e 度」查「楚掠、自誣、詰、具服」<br>• 勘驗：記錄刀鞘四工藝特徵（鞘口、銅箍、鞘尾、漆色）<br>• 比對：三家作坊比對，識破僅部分相符之干擾項<br>• 論證：建構「刀鞘→郭門指認→皂襦」三環證據鏈</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900 border border-sky-500/50 space-y-2">
+          <div class="text-lg font-black text-sky-300">雙數組（2/4/6/8）｜關卡 B〈孫登比丸〉</div>
+          <p>• 讀卷：辨析古今義「咸以為是」之「是」與被動「見釋」<br>• 勘驗：決策不刑求、找回「過丸」<br>• 比對：3D 游標卡尺讀數（至 0.01 cm）＋ 切開虛擬剖面<br>• 論證：驗證「比之非類，乃見釋」</p>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    tag: 'P5｜第 1 節：教師導學・概念提煉（6 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-emerald-300 serif">物證的雙重力量：同一認定 vs. 排除無辜</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="p-5 rounded-2xl bg-slate-900 border border-amber-400/50">
+          <div class="text-xl font-black text-amber-300 mb-2">🔎 認定真兇（司馬悅案）</div>
+          <p class="text-slate-300 text-sm leading-relaxed">刀鞘工藝屬<strong>「種類特徵」</strong>，只能指出來源（郭門作坊）。必須加上<strong>「郭門指認買主」</strong>與<strong>「搜出死者皂襦」</strong>多條獨立證據補強，才能指向特定人！</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900 border border-sky-400/50">
+          <div class="text-xl font-black text-sky-300 mb-2">🛡️ 排除無辜（孫登案）</div>
+          <p class="text-slate-300 text-sm leading-relaxed">過丸（1.62 cm・陶土分層）與囊中丸（1.23–1.27 cm・石質均勻）明確不同。<strong>特徵不同一項即可排除；特徵相同只代表「不能排除」！</strong></p>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    tag: 'P6｜第 1 節：教師導學・國文按語評析（8 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-amber-400 serif">國文小站：鄭克按語的三層論述結構</h2>
+      <blockquote class="p-5 rounded-2xl bg-slate-900 border-l-4 border-amber-400 text-lg serif text-amber-100">
+        「按：悅所以能使及祖服罪者，<span class="text-sky-300 font-bold">雖有智算</span>，<span class="text-rose-300 font-bold">亦偶然耳。向若賊不遺刀鞘……何從知及祖為賊耶？</span><span class="text-emerald-300 font-bold">其可稱者，哀矜審謹</span>，合於中孚『議獄緩死』之義……」
+      </blockquote>
+      <div class="grid grid-cols-3 gap-3 text-center text-sm">
+        <div class="p-3 rounded-xl bg-sky-500/15 border border-sky-400/40"><strong>① 先讓步</strong><br>雖有智算</div>
+        <div class="p-3 rounded-xl bg-rose-500/15 border border-rose-400/40"><strong>② 再假設推論</strong><br>向若……何從……耶</div>
+        <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40"><strong>③ 後轉折肯定</strong><br>哀矜審謹（真正核心）</div>
+      </div>
+      <p class="text-center text-amber-300 font-bold">🗣️ 你同意司馬悅破案「亦偶然耳」嗎？請引原文說出你的立場！</p>
+    </div>`
+  },
+  {
+    tag: 'P7｜第 2 節：第二站輪轉（22 分）＋ 擬判詞（12 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-amber-400 serif">🔄 第 2 輪換站 × 五段式擬判詞（120–250 字）</h2>
+      <p class="text-sm text-emerald-300 font-bold">1. 關卡 A⇄B 互換，職務紙卡順時針傳給下一位！（22 分）</p>
+      <div class="p-5 rounded-2xl bg-slate-900 border border-slate-700 space-y-2 text-sm">
+        <div class="font-black text-amber-300">2. 國文小站：任選張堤案或操彈者案撰寫判詞（12 分）</div>
+        <div class="grid grid-cols-5 gap-2 text-center text-xs pt-2">
+          <div class="p-2 rounded bg-slate-800">① 案由</div>
+          <div class="p-2 rounded bg-slate-800">② 證據<br><span class="text-amber-300">(「」引原文)</span></div>
+          <div class="p-2 rounded bg-slate-800">③ 理由<br><span class="text-sky-300">(不採自白)</span></div>
+          <div class="p-2 rounded bg-slate-800">④ 判決</div>
+          <div class="p-2 rounded bg-slate-800">⑤ 結語<br><span class="text-emerald-300">(引按語)</span></div>
+        </div>
+        <p class="text-xs text-sky-300 pt-2">📸 完成後由書吏拍照上傳至因材網課程包<strong>【討論區分頁・主題 1】</strong>！</p>
+      </div>
+    </div>`
+  },
+  {
+    tag: 'P8｜第 2 節：組間互學（10 分）＋ 快測收斂（6 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-pink-300 serif">判詞數位互評 × 結案快測與法治收斂</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="p-4 rounded-2xl bg-slate-900 border border-pink-400/40 space-y-2">
+          <div class="font-black text-pink-300">💬 組間互學（10 分）</div>
+          <p>依 8 組互評配對（1→2→…→8→1）桌面走讀並於因材網<strong>【討論區・主題 1】</strong>回覆：四向度給分（滿分 12）＋「<strong>一個讚＋一個建議</strong>」。</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-emerald-400/40 space-y-2">
+          <div class="font-black text-emerald-300">⚖️ 快測與法治（6 分）</div>
+          <p>1. 完成 3D 第 1 案 6 題快測，截圖上傳因材網<strong>【資源 4（作業檔案繳交）】</strong>。<br>2. 連結我國<strong>《刑事訴訟法》第 156 條</strong>自白補強法則。<br>3. 預告課後完成因材網<strong>【資源 5（單元評量）】</strong>及第 5 案課前自學。</p>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    tag: 'P9｜第 3 節：自學診斷與火場導入（8 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <div class="text-sm font-bold text-sky-300">【學生自學診斷】檢視【資源 7】前測古今義（獄／自／故／比方）</div>
+      <h2 class="text-3xl sm:text-4xl font-black serif text-orange-400">火跡看起來從某家來，就是某家放的火嗎？</h2>
+      <blockquote class="p-5 rounded-2xl bg-slate-900 border-l-4 border-orange-500 text-lg serif text-amber-100">
+        「郡之大姓某氏火，跡其來自某家，吏捕訊之，某家號冤不服。太守刁湛曰：『獄非錢令不可。』」
+      </blockquote>
+      <div class="p-4 rounded-xl bg-slate-900 border border-slate-700 text-sm text-center font-bold text-amber-300">
+        火災鑑識三鐵則：① 找真正起火點 ➔ ② 判斷意外或人為 ➔ ③ 找指向特定人的物證
+      </div>
+    </div>`
+  },
+  {
+    tag: 'P10｜第 3 節：組內共學・第一站（28 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-orange-400 serif">第 3 輪雙站開工（因材網【資源 8】3D 實驗室第 5 案）</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
+        <div class="p-5 rounded-2xl bg-slate-900 border border-orange-500/50 space-y-2">
+          <div class="text-lg font-black text-orange-300">單數組（1/3/5/7）｜關卡 A〈錢冶取證〉×〈程琳圖火〉</div>
+          <p>• 勘驗：三支炭化探針（2.4 / 0.5 / 0.3 cm）與牆面 V 形燒痕<br>• 模擬：低溫著火雙線交叉圖（程琳 10 cm vs. 錢冶 120 cm，教學設定值）並討論模型侷限<br>• 比對：床足斷口 3D 物理吻合（仇家「合之，皆是」）</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900 border border-sky-500/50 space-y-2">
+          <div class="text-lg font-black text-sky-300">雙數組（2/4/6/8）｜關卡 B〈國淵比書〉</div>
+          <p>• 讀卷：辨析「比方」古義與「不宣露、請使作箋」自然樣本<br>• 比對：筆跡比對桌四項書寫習慣（傾斜、首點、口右上角、小豎鉤）<br>• 論證：識破儒生丙干擾項、鎖定能讀《二京賦》之師乙，理解習慣比對而非完全重疊</p>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    tag: 'P11｜第 3 節：教師導學・雙文本對照（7 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-orange-300 serif">同一套科學邏輯，為何得出相反結論？</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="p-5 rounded-2xl bg-slate-900 border border-emerald-400/50">
+          <div class="text-lg font-black text-emerald-300 mb-2">〈程琳圖火〉：平反天災意外</div>
+          <p class="text-slate-300">縫人原已「誣服」；烓竈緊貼版壁（教學設定約 10 cm）且「歲久」，木材熱裂解使起火門檻下降引發低溫著火 ➔ <strong>意外，不可罪人！</strong></p>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-900 border border-rose-400/50">
+          <div class="text-lg font-black text-rose-300 mb-2">〈錢冶取證〉：揭穿仇家嫁禍</div>
+          <p class="text-slate-300">行竈距床 120 cm 排除意外；床足與仇家斷口「合之，皆是」（個別特徵）➔ <strong>人為縱火並「故遺其跡」嫁禍！</strong></p>
+        </div>
+      </div>
+      <p class="text-center text-sky-300 text-xs font-bold">💡 科學模型侷限（tm-Ⅴc-1）：模擬器未納入通風與木材含水率，故須與炭化深度、物證交叉印證！</p>
+    </div>`
+  },
+  {
+    tag: 'P12｜第 3 節：教師導學・按語對偶評析（7 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-amber-400 serif">國文小站：「情理」與「證驗」並重的斷獄觀</h2>
+      <blockquote class="p-5 rounded-2xl bg-slate-900 border-l-4 border-amber-400 text-xl serif text-amber-100 text-center">
+        「<span class="text-sky-300">察某家號冤之情</span>，<span class="text-orange-300">據仇家放火之證</span>，<br>情理、證驗灼然可見，彼安得不服乎！」
+      </blockquote>
+      <p class="text-sm text-slate-300 text-center">對偶句精準點出：<strong>察「情」</strong>能覺察冤屈、<strong>據「證」</strong>能鎖定真兇；兩者相合才使罪犯心服口服。</p>
+    </div>`
+  },
+  {
+    tag: 'P13｜第 4 節：第 4 輪換站（20 分）＋ 擬判詞（10 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-orange-400 serif">🔄 第 4 輪完封全職務 × 第 5 案五段式判詞</h2>
+      <div class="space-y-3 text-sm">
+        <div class="p-4 rounded-2xl bg-slate-900 border border-orange-400/40"><strong>1. 第二站輪轉（20 分）：</strong>A⇄B 互換關卡，職務最後一次順時針輪換——至此每位組員皆完成 4 種職務歷練！</div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-pink-400/40"><strong>2. 結案論證與擬判詞（10 分）：</strong>完成 C-1 證據分類，任選某家縱火案或匿名謗書案撰寫 120–250 字五段判詞，拍照上傳因材網<strong>【討論區・主題 2】</strong>。</div>
+      </div>
+    </div>`
+  },
+  {
+    tag: 'P14｜第 4 節：數位互評與全單元統整（8 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-amber-400 serif">四案鑑識總覽：一份證據說一份話</h2>
+      <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-700"><strong class="text-amber-300">種類特徵（指出來源／排除）</strong><br>刀鞘工藝（司馬悅）、彈丸直徑材質（孫登）➔ 相符須補強，不同即排除。</div>
+        <div class="p-4 rounded-xl bg-slate-900 border border-slate-700"><strong class="text-orange-300">個別特徵（指向特定物／人）</strong><br>床足斷口吻合（錢冶）、穩定多項書寫習慣（國淵）➔ 具高度指向性。</div>
+      </div>
+      <p class="text-center text-pink-300 font-bold text-sm">💬 於因材網【討論區・主題 2】完成 8 組互評（12 分規準＋一讚一建議）</p>
+      <p class="text-center text-sky-300 font-bold text-sm">⚠️ 核心提醒：現場痕跡可能被刻意布置（故遺其跡），必須以多條獨立證據交叉驗證！</p>
+    </div>`
+  },
+  {
+    tag: 'P15｜第 4 節：結案證明（3 分）＋ 因材網即時數據導學（6 分）',
+    html: `<div class="max-w-4xl w-full space-y-5">
+      <h2 class="text-3xl font-black text-emerald-300 serif">📊 結案快測 × 因材網即時數據診斷</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="p-4 rounded-2xl bg-slate-900 border border-amber-400/40">
+          <div class="font-black text-amber-300 mb-1">1. 3D 第 5 案快測（3 分）</div>
+          完成 6 題快測，截圖高中結案證明上傳至因材網<strong>【資源 9（作業檔案繳交）】</strong>。
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-emerald-400/40">
+          <div class="font-black text-emerald-300 mb-1">2. 因材網單元評量（3'+3'）</div>
+          開啟<strong>【資源 10（單元評量）】</strong>6 題綜合測驗限時 3 分鐘交卷；教師即刻投影<strong>「學習歷程 → 班級評量分析」</strong>澄清迷思！
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    tag: 'P16｜第 4 節：108 課綱 ORID 學習歷程遷移（3 分）',
+    html: `<div class="max-w-4xl w-full text-center space-y-5">
+      <h2 class="text-3xl sm:text-4xl font-black text-amber-400 serif">📑 學習歷程 ORID 存檔與結語</h2>
+      <div class="p-5 rounded-2xl bg-slate-900 border border-amber-400/40 text-sm text-left space-y-2">
+        <p>1. 點選因材網<strong>【資源 11】</strong>前往校本《學生學習歷程小站》。</p>
+        <p>2. 登入帳號後，上傳兩案 3D 結案證明截圖與五段判詞照片，撰寫 ORID 反思（舉一生活實例說明「疑似不等於證明」）並按<strong>「手動儲存」</strong>（課後 3 日內可補充完善）。</p>
+      </div>
+      <p class="text-lg serif text-amber-200 font-bold">「一份證據說一份話」——謹慎面對證據，是鑑識科學與現代法治公民的核心素養！</p>
+    </div>`
+  }
+];
+
+let idx = 0;
+function render() {
+  const s = SLIDES[idx];
+  document.getElementById('slide-lesson-tag').textContent = s.tag;
+  document.getElementById('slide-num').textContent = `${idx + 1} / ${SLIDES.length}`;
+  document.getElementById('slide-stage').innerHTML = s.html;
+  document.getElementById('dots').innerHTML = SLIDES.map((_, i) =>
+    `<button onclick="go(${i})" class="w-2.5 h-2.5 rounded-full cursor-pointer ${i === idx ? 'bg-amber-400 scale-125' : 'bg-slate-700 hover:bg-slate-500'}"></button>`
+  ).join('');
+}
+function move(d) { idx = Math.max(0, Math.min(SLIDES.length - 1, idx + d)); render(); }
+function go(i) { idx = i; render(); }
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') move(1);
+  if (e.key === 'ArrowLeft') move(-1);
+});
+render();
+</script>
+</body>
+</html>
