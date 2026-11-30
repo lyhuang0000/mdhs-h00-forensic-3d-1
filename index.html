@@ -36,6 +36,10 @@
     input[type=range].big::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: #f97316; border: 3px solid #fff; }
     @keyframes popIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
     .pop { animation: popIn .18s ease-out; }
+    /* ===== 手機快測模式（?case=1&quiz=1）：只顯示快測，不顯示 3D 畫面 ===== */
+    .quiz-only #lab-view > div:first-child, .quiz-only #five-steps, .quiz-only #panel-nav, .quiz-only .jumps-bar, .quiz-only .roles-grid, .quiz-only .quiz-phone-note { display: none !important; }
+    .quiz-only #lab-view aside { width: 100% !important; height: 100% !important; flex: 1 1 auto; border: 0 !important; }
+    .quiz-only #panel-body { width: 100%; max-width: 640px; margin: 0 auto; }
   </style>
 </head>
 <body class="h-screen w-screen flex flex-col select-none">
@@ -161,7 +165,7 @@
     <!-- RIGHT: PARCHMENT GUIDE & 4-ROLE TASKS -->
     <aside class="w-full lg:w-[440px] xl:w-[480px] parchment border-t-2 lg:border-t-0 lg:border-l-2 border-amber-600/40 flex flex-col h-[52vh] lg:h-full shrink-0">
       <div id="panel-body" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 space-y-4 text-sm"></div>
-      <div class="p-3 bg-amber-50 border-t border-amber-200 flex items-center justify-between shrink-0">
+      <div id="panel-nav" class="p-3 bg-amber-50 border-t border-amber-200 flex items-center justify-between shrink-0">
         <span id="step-counter" class="text-sm font-bold text-slate-500">第 1 / 7 步</span>
         <div class="flex gap-2">
           <button id="btn-prev" onclick="navStep(-1)" class="tap-btn px-5 py-2.5 rounded-xl bg-amber-200/70 active:bg-amber-300 text-slate-800 font-bold text-sm cursor-pointer disabled:opacity-40">上一步</button>
@@ -277,11 +281,11 @@ const CASES = {
         sceneType: 'sheath_compare'
       },
       {
-        station: '第 1 案結案', phase: '結案', ws: '因材網【資源 4】',
+        station: '第 1 案結案', phase: '結案', ws: '因材網【資源 3-2 → 4】',
         title: '第 1 案結案快測（6 題全對產出證明）',
-        roles: ['點選作答並協助截圖', '確認結案證明有正確高中班級姓名', '核對古今義與虛字題無誤', '確認全組上傳截圖至因材網【資源 4】（課後完成【資源 5】）'],
+        roles: ['提醒組員拿出自己的手機登入因材網', '請組員點【資源 3-2】各自作答快測', '協助組員回想原文與證據（不代答）', '確認每位組員都用自己的帳號上傳結案證明至【資源 4】（課後完成【資源 5】）'],
         quote: '「一份證據說一份話，謹慎面對證據！」',
-        body: `<div id="quiz-box" class="space-y-3 text-xs"></div>`,
+        body: `<div class="quiz-phone-note p-3 rounded-xl bg-sky-50 border border-sky-300 text-xs text-sky-900">📱 <strong>結案快測是個人作答</strong>：請每位組員用自己的手機登入因材網，點本案的「手機個人快測」資源作答並截圖上傳。小組平板也可以作答（例如有同學沒帶手機）。</div><div id="quiz-box" class="space-y-3 text-xs"></div>`,
         sceneType: 'quiz',
         quizKey: 'c1'
       }
@@ -359,11 +363,11 @@ const CASES = {
         sceneType: 'bed_leg'
       },
       {
-        station: '第 5 案結案', phase: '結案', ws: '因材網【資源 9–11】',
+        station: '第 5 案結案', phase: '結案', ws: '因材網【資源 8-2、9–11】',
         title: '第 5 案結案快測（6 題全對產出證明）',
-        roles: ['作答並協助截圖上傳【資源 9】', '確認結案證明姓名正確', '完成後切回因材網作答【資源 10】單元評量', '引導全組至【資源 11】完成 ORID 存檔'],
+        roles: ['提醒組員用自己的手機點【資源 8-2】作答快測', '確認每人結案證明上的姓名正確並上傳【資源 9】', '完成後切回因材網作答【資源 10】單元評量', '引導全組至【資源 11】完成 ORID 存檔'],
         quote: '「一份證據說一份話，謹慎面對證據！」',
-        body: `<div id="quiz-box" class="space-y-3 text-xs"></div>`,
+        body: `<div class="quiz-phone-note p-3 rounded-xl bg-sky-50 border border-sky-300 text-xs text-sky-900">📱 <strong>結案快測是個人作答</strong>：請每位組員用自己的手機登入因材網，點本案的「手機個人快測」資源作答並截圖上傳。小組平板也可以作答（例如有同學沒帶手機）。</div><div id="quiz-box" class="space-y-3 text-xs"></div>`,
         sceneType: 'quiz',
         quizKey: 'c5'
       }
@@ -399,6 +403,8 @@ window.addEventListener('DOMContentLoaded', () => {
   if (params.get('case') === '1') openCase(1);
   else if (params.get('case') === '5') openCase(5);
   if (currentCase && (params.get('station') || '').toUpperCase() === 'B') jumpStep(CASES[currentCase].jumps[1].from);
+  // 手機個人快測連結：?case=1&quiz=1 或 ?case=5&quiz=1
+  if (currentCase && params.get('quiz') === '1') { document.body.classList.add('quiz-only'); jumpStep(CASES[currentCase].steps.length - 1); }
 });
 
 function syncGroupToInput() {
@@ -477,14 +483,14 @@ function renderStep() {
 
   // Render right panel
   const rolesHtml = `
-    <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+    <div class="roles-grid grid grid-cols-2 gap-1.5 text-[11px]">
       <div class="p-2 rounded-lg bg-white border border-amber-200"><strong class="text-amber-700">🎮 操作員</strong><div class="text-slate-600 mt-0.5">${st.roles[0]}</div></div>
       <div class="p-2 rounded-lg bg-white border border-amber-200"><strong class="text-amber-700">✍️ 書吏</strong><div class="text-slate-600 mt-0.5">${st.roles[1]}</div></div>
       <div class="p-2 rounded-lg bg-white border border-amber-200"><strong class="text-amber-700">📚 典籍查核員</strong><div class="text-slate-600 mt-0.5">${st.roles[2]}</div></div>
       <div class="p-2 rounded-lg bg-white border border-amber-200"><strong class="text-amber-700">🗣️ 彙整員</strong><div class="text-slate-600 mt-0.5">${st.roles[3]}</div></div>
     </div>`;
 
-  const jumpsHtml = `<div class="flex flex-wrap gap-1.5 text-[11px]">${CASES[currentCase].jumps.map(j => `<button onclick="jumpStep(${j.from})" class="px-2 py-1 rounded-lg font-bold cursor-pointer ${stepIdx >= j.from && stepIdx < j.to ? 'bg-amber-600 text-white' : 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200'}">${j.label}</button>`).join('')}</div>`;
+  const jumpsHtml = `<div class="jumps-bar flex flex-wrap gap-1.5 text-[11px]">${CASES[currentCase].jumps.map(j => `<button onclick="jumpStep(${j.from})" class="px-2 py-1 rounded-lg font-bold cursor-pointer ${stepIdx >= j.from && stepIdx < j.to ? 'bg-amber-600 text-white' : 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200'}">${j.label}</button>`).join('')}</div>`;
 
   document.getElementById('panel-body').innerHTML = `
     ${jumpsHtml}
@@ -975,10 +981,18 @@ function hwZoom(i) {
 function closeHw() { const m = document.getElementById('hw-modal'); m.classList.add('hidden'); m.innerHTML = ''; }
 
 // ================= QUIZ & CERT =================
+const DEFAULT_LABEL = '高一 第1組 學生姓名';
+const quizTries = {};
+function escHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function renderQuiz(key) {
   const qs = QUIZZES[key];
   const box = document.getElementById('quiz-box');
-  box.innerHTML = qs.map((item, idx) => `
+  const nameVal = studentLabel && studentLabel !== DEFAULT_LABEL ? studentLabel : '';
+  box.innerHTML = `
+    <div class="p-3 rounded-xl bg-amber-50 border-2 border-amber-400 space-y-1.5">
+      <div class="font-black text-slate-900">📋 個人快測：請先填寫班級、座號、姓名（會印在結案證明上）</div>
+      <input id="quiz-name" type="text" maxlength="32" value="${escHtml(nameVal)}" placeholder="例：101 05 王小明" class="w-full rounded-lg border border-amber-300 px-3 py-2 text-slate-900 bg-white">
+    </div>` + qs.map((item, idx) => `
     <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
       <div class="font-bold text-slate-900">${item.q}</div>
       ${item.opts.map((o, oi) => `<label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="q${idx}" value="${oi}"><span>${o}</span></label>`).join('')}
@@ -990,12 +1004,22 @@ function renderQuiz(key) {
 
 function gradeQuiz(key) {
   const qs = QUIZZES[key];
+  const res = document.getElementById('quiz-res');
+  const nameEl = document.getElementById('quiz-name');
+  const nm = nameEl ? nameEl.value.trim() : studentLabel;
+  if (!nm || nm === DEFAULT_LABEL) {
+    res.innerHTML = '<div class="p-3 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 font-bold">請先在最上方填寫班級、座號、姓名，再提交！</div>';
+    if (nameEl) { nameEl.focus(); nameEl.scrollIntoView({ block: 'center' }); }
+    return;
+  }
+  studentLabel = nm; lsSet('gk-student', nm);
+  document.getElementById('hdr-student').textContent = nm;
+  quizTries[key] = (quizTries[key] || 0) + 1;
   let score = 0;
   qs.forEach((item, idx) => {
     const sel = document.querySelector(`input[name="q${idx}"]:checked`);
     if (sel && Number(sel.value) === item.a) score++;
   });
-  const res = document.getElementById('quiz-res');
   if (score === qs.length) {
     doneMap[key] = new Date().toLocaleString('zh-TW');
     lsSet('gk-done', JSON.stringify(doneMap));
@@ -1003,12 +1027,12 @@ function gradeQuiz(key) {
       <div class="p-4 rounded-2xl bg-slate-900 text-amber-100 border-2 border-amber-400 space-y-1.5 text-center">
         <div class="text-emerald-400 font-black text-base">🏆 結案證明（6 / 6 全對通過）</div>
         <div class="font-bold text-white">${CASES[currentCase].name}</div>
-        <div class="text-amber-300 font-bold">探案員：${studentLabel}</div>
-        <div class="text-[11px] text-slate-400">完成時間：${doneMap[key]}</div>
-        <div class="text-[11px] text-sky-300 pt-1">📸 請截圖此畫面，上傳至因材網「作業檔案繳交」！</div>
+        <div class="text-amber-300 font-bold">探案員：${escHtml(studentLabel)}</div>
+        <div class="text-[11px] text-slate-400">完成時間：${doneMap[key]}｜提交次數：${quizTries[key]} 次</div>
+        <div class="text-[11px] text-sky-300 pt-1">📸 請截圖此畫面，用自己的帳號上傳到因材網「作業檔案繳交」（第 1 案【資源 4】、第 5 案【資源 9】）！</div>
       </div>`;
   } else {
-    res.innerHTML = `<div class="p-3 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 font-bold">目前答對 ${score} / ${qs.length} 題，請與典籍查核員再確認原文後重試！</div>`;
+    res.innerHTML = `<div class="p-3 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 font-bold">目前答對 ${score} / ${qs.length} 題，請回想小組實驗與原文內容，再試一次！</div>`;
   }
 }
 </script>
