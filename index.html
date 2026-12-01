@@ -49,7 +49,7 @@
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <button onclick="showLobby()" class="tap-btn font-black text-amber-400 text-sm sm:text-base tracking-wide hover:text-amber-300 cursor-pointer shrink-0"><span class="xl:hidden">⚖️ 古籍偵探事務所</span><span class="hidden xl:inline">⚖️ 古籍偵探事務所──阿克伯的斷案教室</span></button>
       <span id="hdr-case" class="hidden sm:inline-block px-2 py-0.5 rounded bg-slate-800 text-amber-200 text-xs font-bold truncate">大廳首頁</span>
-      <span id="hdr-student" class="text-xs text-slate-400 truncate">高一 第1組</span>
+      <span id="hdr-student" class="text-xs text-slate-400 truncate">404 第1組</span>
     </div>
 
     <!-- 鑑識五步進度條 -->
@@ -92,8 +92,8 @@
           </select>
         </div>
         <div class="flex-1">
-          <label class="block text-xs font-bold text-amber-300 mb-1">📋 高一班級、組別與姓名（將自動印於結案證明）</label>
-          <input id="inp-student" type="text" value="高一 第1組 學生姓名" maxlength="32" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+          <label class="block text-xs font-bold text-amber-300 mb-1">📋 班級、組別與姓名（將自動印於結案證明）</label>
+          <input id="inp-student" type="text" value="404 第1組 學生姓名" maxlength="32" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
         </div>
         <button onclick="saveStudent()" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm cursor-pointer">儲存設定</button>
       </div>
@@ -195,7 +195,7 @@ let stepIdx = 0;
 let showCaption = true;
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
-let studentLabel = lsGet('gk-student') || '高一 第1組 學生姓名';
+let studentLabel = (lsGet('gk-student') || '404 第1組 學生姓名').replace(/^高一\s*/, '404 ');
 let doneMap = (function () { try { return JSON.parse(lsGet('gk-done') || '{}') || {}; } catch (e) { return {}; } })();
 
 // Three.js globals
@@ -421,7 +421,7 @@ function syncGroupToInput() {
   const g = document.getElementById('sel-group').value;
   const inp = document.getElementById('inp-student');
   if (/第[1-8]組/.test(inp.value)) inp.value = inp.value.replace(/第[1-8]組/, g);
-  else inp.value = '高一 ' + g + ' ' + inp.value;
+  else inp.value = '404 ' + g + ' ' + inp.value;
 }
 function saveStudent() {
   const v = document.getElementById('inp-student').value.trim();
@@ -997,7 +997,7 @@ function hwZoom(i) {
 function closeHw() { const m = document.getElementById('hw-modal'); m.classList.add('hidden'); m.innerHTML = ''; }
 
 // ================= QUIZ & CERT =================
-const DEFAULT_LABEL = '高一 第1組 學生姓名';
+const DEFAULT_LABEL = '404 第1組 學生姓名';
 const quizTries = {};
 function escHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function renderQuiz(key) {
