@@ -439,6 +439,12 @@ function updateLobbyBadges() {
 }
 
 function showLobby() {
+  // 從手機快測連結（?quiz=1）回大廳時，解除「只顯示快測」模式並清掉網址參數，
+  // 否則再進案件時 3D 畫面、步驟列仍被隱藏，看起來像打不開。
+  if (document.body.classList.contains('quiz-only')) {
+    document.body.classList.remove('quiz-only');
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
   currentCase = null;
   document.getElementById('lobby-view').classList.remove('hidden');
   document.getElementById('lab-view').classList.add('hidden');
