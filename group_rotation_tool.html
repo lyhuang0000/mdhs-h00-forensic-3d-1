@@ -96,7 +96,13 @@
   <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
     <div class="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="text-sm font-black text-white">🔄 目前輪次（四職務紙卡順時針輪換）</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="text-sm font-black text-white">🔄 目前輪次（先跨組調職，再組內順時針換工）</div>
+          <div class="inline-flex rounded-xl bg-slate-950 border border-slate-700 p-0.5 text-xs font-bold hide-on-proj">
+            <button onclick="setRotMode('hybrid')" id="mbtn-hybrid" class="px-2.5 py-1 rounded-lg cursor-pointer">🚚 跨組調職版</button>
+            <button onclick="setRotMode('fixed')" id="mbtn-fixed" class="px-2.5 py-1 rounded-lg cursor-pointer">🏠 原組輪轉版</button>
+          </div>
+        </div>
         <div class="grid grid-cols-4 gap-1.5 text-xs font-black">
           <button onclick="setRound(1)" id="rbtn-1" class="px-3 py-2 rounded-xl cursor-pointer">第1輪</button>
           <button onclick="setRound(2)" id="rbtn-2" class="px-3 py-2 rounded-xl cursor-pointer">第2輪</button>
@@ -104,7 +110,7 @@
           <button onclick="setRound(4)" id="rbtn-4" class="px-3 py-2 rounded-xl cursor-pointer">第4輪</button>
         </div>
       </div>
-      <div id="round-desc" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-300 leading-relaxed"></div>
+      <div id="round-desc" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-300 leading-relaxed space-y-1"></div>
     </div>
     <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2">
       <div class="flex items-center justify-between text-sm font-bold text-sky-300">
@@ -138,7 +144,7 @@
         <tbody id="group-tbody" class="divide-y divide-slate-800/70"></tbody>
       </table>
     </div>
-    <p class="text-xs text-slate-500">＊3 人組：書吏兼彙整員；5 人組：第 5 位擔任「協作員」，四職務仍每輪順時針輪換。名單只存在這台電腦的瀏覽器中，不會上傳到網路。</p>
+    <p class="text-xs text-slate-500">＊跨組調職版規則：每輪先調動指定職務到目標組（R1→2 書吏同奇偶跳組+2、R2→3 操作員順移+1、R3→4 典籍查核員同奇偶跳組+2），就座後全員正向順時針換工（操作員→書吏→典籍查核員→彙整員→操作員）；4 人組 100% 歷任四職且 100% 走完四關卡、無人連續調組。3 人組書吏兼彙整員；5 人組第 5 位為協作員。名單僅存本機瀏覽器。</p>
   </section>
 </div>
 
@@ -175,7 +181,7 @@
       <h3 class="text-base font-black text-amber-300">① 匯入班級與座號姓名</h3>
       <div class="flex flex-wrap items-end gap-3">
         <label class="text-sm text-slate-300">班級
-          <input id="in-class" type="text" maxlength="20" placeholder="例：101" class="block mt-1 w-40 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white">
+          <input id="in-class" type="text" maxlength="20" placeholder="例：404" class="block mt-1 w-40 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white">
         </label>
         <label class="text-sm text-slate-300">從檔案匯入（.csv／.txt，Excel 另存 CSV 即可）
           <input id="in-file" type="file" accept=".csv,.txt,text/csv,text/plain" onchange="importFile(this)" class="block mt-1 text-sm text-slate-300">
@@ -228,7 +234,7 @@
         <label class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 cursor-pointer">📂 還原備份<input type="file" accept=".json,application/json" class="hidden" onchange="importJSON(this)"></label>
         <button onclick="clearAll(event)" class="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/40 cursor-pointer">🗑️ 清除名單與分組</button>
       </div>
-      <p class="text-xs text-slate-500">名單、不同組設定與分組只存在這台電腦的瀏覽器中。換電腦或清除瀏覽器資料前，請先「備份全部設定」。</p>
+      <p class="text-xs text-slate-500">名單、不同組設定、分組與鑑識徽章只存在這台電腦的瀏覽器中（匯出 CSV 不含各組鑑識徽章）。換電腦、清除瀏覽器資料或課後留存徽章紀錄前，請務必點選「備份全部設定（JSON）」。</p>
     </section>
   </div>
 </div>
@@ -262,7 +268,7 @@ const LESSONS = [
   { name: '第 2 節', sub: '第 1 案換站・擬判詞', round: 2, pre: '',
     segs: [
       { t: '第二站輪轉實作', mode: '共學', label: '組內共學', min: 22,
-        items: ['切換至第 2 輪：單雙組關卡 A⇄B 互換，四職務紙卡順時針傳給下一位同學。',
+        items: ['切換至第 2 輪：單雙組關卡 A⇄B 互換；先請第 1 輪【書吏】同奇偶跳組（1→3→5→7→1、2→4→6→8→2），就座後全組順時針換工（操作員→書吏→典籍查核員→彙整員→操作員）。',
                 '完成另一關卡之勘驗、量測與比對紀錄。'],
         res: '因材網【資源 3】｜簡報 P7' },
       { t: '結案論證與五段式擬判詞', mode: '共學', label: '組內共學', min: 12,
@@ -284,7 +290,7 @@ const LESSONS = [
     segs: [
       { t: '自學診斷與火場導入', mode: '自學', label: '學生自學診斷＋教師導入', min: 8,
         items: ['投影【資源 7】班級作答統計，釐清「獄＝訟案、自＝從、故＝故意、比方＝比較對照」等古今義（未預習者補讀【資源 6】）。',
-                '拋出懸案（P9）：「大姓失火，火跡指向某家，就是某家放的火嗎？」揭示火災鑑識三鐵則（起火點 → 原因 → 物證）；切至第 3 輪職務。'],
+                '拋出懸案（P9）：「大姓失火，火跡指向某家，就是某家放的火嗎？」揭示火災鑑識三鐵則（起火點 → 原因 → 物證）；切至第 3 輪：先請第 2 輪【操作員】順移下一組（1→2→…→8→1），就座後全組順時針換工。'],
         res: '教學簡報 P9｜因材網【資源 6、7】' },
       { t: '第一站雙站實作：火場物理 × 文書鑑定', mode: '共學', label: '組內共學', min: 28,
         items: ['由因材網【資源 8】開啟 3D 實驗室第 5 案（單數組進 A、雙數組進 B）。',
@@ -299,7 +305,7 @@ const LESSONS = [
   { name: '第 4 節', sub: '第 5 案換站・診斷與成果上傳', round: 4, pre: '',
     segs: [
       { t: '第二站輪轉實作', mode: '共學', label: '組內共學', min: 20,
-        items: ['切換至第 4 輪：關卡 A⇄B 互換，職務紙卡順時針移交（至此每位組員都完成 4 種職務）。',
+        items: ['切換至第 4 輪：關卡 A⇄B 互換；先請第 3 輪【典籍查核員】同奇偶跳組（1→3→5→7→1、2→4→6→8→2），就座後全組順時針換工（至此每位 4 人組員皆完封 4 種職務與 4 個關卡！）。',
                 '完成另一關卡實作。'],
         res: '因材網【資源 8】｜簡報 P13' },
       { t: '結案論證與五段式擬判詞', mode: '共學', label: '組內共學', min: 10,
@@ -327,7 +333,8 @@ const LESSONS = [
 const KEY = 'gk-rot-v2', UIKEY = 'gk-rot-ui', UNLOCK = 'gk-rot-unlocked';
 function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
 function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-let data = Object.assign({ cls: '', students: [], avoid: [], groups: [], gcount: 8, badges: [] }, load(KEY, {}));
+let data = Object.assign({ cls: '', students: [], avoid: [], groups: [], gcount: 8, badges: [], rotMode: 'hybrid' }, load(KEY, {}));
+if (!data.rotMode) data.rotMode = 'hybrid';
 let ui = Object.assign({ lesson: 0, seg: 0, auto: false, sound: true }, load(UIKEY, {}));
 function persist() { save(KEY, data); }
 function saveUi() { ui.auto = document.getElementById('opt-auto').checked; ui.sound = document.getElementById('opt-sound').checked; save(UIKEY, ui); }
@@ -447,7 +454,7 @@ function toggleProjector() {
   try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {}
 }
 
-// ================= 輪次、關卡、職務 =================
+// ================= 輪次、關卡、職務（含跨組調職＋組內順時針換工） =================
 const STATIONS = {
   1: ['關卡A 司馬悅視鞘', '關卡B 孫登比丸'], 2: ['關卡B 孫登比丸', '關卡A 司馬悅視鞘'],
   3: ['關卡A 錢冶×程琳', '關卡B 國淵比書'], 4: ['關卡B 國淵比書', '關卡A 錢冶×程琳']
@@ -458,42 +465,130 @@ const ROUND_TXT = {
   3: '第 3 輪（第 3 節｜第 5 案）：單數組 ➔ 關卡 A〈錢冶×程琳〉；雙數組 ➔ 關卡 B〈國淵比書〉',
   4: '第 4 輪（第 4 節｜第 5 案換站）：單數組 ➔ 關卡 B〈國淵比書〉；雙數組 ➔ 關卡 A〈錢冶×程琳〉'
 };
+// 跨組調職口令（每輪先調動指定職務，再組內正向順時針換工：操作員→書吏→典籍查核員→彙整員→操作員）
+const HYBRID_MOVE_TXT = {
+  1: '📌 初始就位：各組領取四職務紙卡，依本輪關卡分工實作。',
+  2: '🚚 先調組再換工：① 各組第 1 輪【✍️ 書吏】同奇偶跳組（單數組 1→3→5→7→1、雙數組 2→4→6→8→2，確保不漏關卡）→ ② 就座後全組順時針換工（操作員→書吏→典籍查核員→彙整員→操作員，調入者改任典籍查核員）！',
+  3: '🚚 先調組再換工：① 各組第 2 輪【🎮 操作員】全班順移下一組（1→2→3→4→5→6→7→8→1，跨奇偶交流）→ ② 就座後全組順時針換工（調入者改任書吏）！',
+  4: '🚚 先調組再換工：① 各組第 3 輪【📚 典籍查核員】同奇偶跳組（單數組 1→3→5→7→1、雙數組 2→4→6→8→2，確保不漏關卡）→ ② 就座後全組順時針換工（調入者改任彙整員；全員完封四職＋四關卡）！'
+};
+const FIXED_MOVE_TXT = {
+  1: '📌 初始就位：各組領取四職務紙卡，依本輪關卡分工實作。',
+  2: '🔄 原組順時針換工：操作員→書吏→典籍查核員→彙整員→操作員（不換組）。',
+  3: '🔄 原組順時針換工：操作員→書吏→典籍查核員→彙整員→操作員（不換組）。',
+  4: '🔄 原組順時針換工：操作員→書吏→典籍查核員→彙整員→操作員（全員完封四職）。'
+};
+// 每次輪轉遷移規格：[被調動的席位索引(0操作員/1書吏/2查核員), 是否維持同奇偶(同案內換站=true)]
+const TRANSITIONS = [
+  { slot: 1, roleLabel: '書吏', parityKeep: true },       // R1 -> R2
+  { slot: 0, roleLabel: '操作員', parityKeep: false },    // R2 -> R3
+  { slot: 2, roleLabel: '典籍查核員', parityKeep: true }  // R3 -> R4
+];
 const station = (gi, r) => STATIONS[r][gi % 2 === 0 ? 0 : 1];
-// 回傳 [操作員, 書吏, 典籍查核員, 彙整員, 其他協作員...]
-function roles(members, r) {
-  const n = members.length, k = (r - 1) % Math.max(n, 1);
-  const rot = members.map((_, i) => members[(i + k) % n]);
-  if (n === 0) return { op: '', sc: '', ve: '', sy: '', extra: [] };
-  if (n === 1) return { op: rot[0], sc: '', ve: '', sy: '', extra: [] };
-  if (n === 2) return { op: rot[0], sc: rot[1], ve: '', sy: '', extra: [] };
-  if (n === 3) return { op: rot[0], sc: rot[1], ve: rot[2], sy: null, extra: [] };
-  return { op: rot[0], sc: rot[1], ve: rot[2], sy: rot[3], extra: rot.slice(4) };
+
+// 依第 1 輪基礎分組計算全 4 輪各組成員與本輪調入紀錄
+function computeRounds(baseGroups, mode) {
+  const m = mode || data.rotMode || 'hybrid';
+  const G = baseGroups.length;
+  let cur = baseGroups.map(g => [...g]);
+  const out = [];
+  let movedFrom = Array.from({ length: G }, () => ({}));
+  for (let r = 1; r <= 4; r++) {
+    out.push({ groups: cur.map(g => [...g]), movedFrom: movedFrom.map(o => ({ ...o })) });
+    if (r === 4) break;
+    movedFrom = Array.from({ length: G }, () => ({}));
+    const nxt = cur.map(g => [...g]);
+    if (m === 'hybrid' && G >= 2) {
+      const tr = TRANSITIONS[r - 1];
+      const valid = [];
+      for (let gi = 0; gi < G; gi++) if (cur[gi].length > tr.slot) valid.push(gi);
+      if (valid.length >= 2) {
+        if (tr.parityKeep) {
+          [0, 1].forEach(par => {
+            const ring = valid.filter(gi => gi % 2 === par);
+            if (ring.length >= 2) {
+              ring.forEach((gi, idx) => {
+                const tg = ring[(idx + 1) % ring.length];
+                const sid = cur[gi][tr.slot];
+                nxt[tg][tr.slot] = sid;
+                movedFrom[tg][sid] = { from: gi, prevRole: tr.roleLabel };
+              });
+            }
+          });
+        } else {
+          valid.forEach((gi, idx) => {
+            const tg = valid[(idx + 1) % valid.length];
+            const sid = cur[gi][tr.slot];
+            nxt[tg][tr.slot] = sid;
+            movedFrom[tg][sid] = { from: gi, prevRole: tr.roleLabel };
+          });
+        }
+      }
+    }
+    // 組內正向順時針換工：原席位 k 進至 (k + 1) % n（操作員→書吏→典籍查核員→彙整員→操作員）
+    cur = nxt.map(g => {
+      const n = g.length;
+      return n ? g.map((_, i) => g[(i - 1 + n) % n]) : [];
+    });
+  }
+  return out;
 }
-function roleNameOf(members, r, id) {
-  const R = roles(members, r);
+
+// 依單輪已排好之席位陣列 [op, sc, ve, sy, ...extra] 拆解職務
+function rolesFromSeat(seats) {
+  const n = seats.length;
+  if (n === 0) return { op: '', sc: '', ve: '', sy: '', extra: [] };
+  if (n === 1) return { op: seats[0], sc: '', ve: '', sy: '', extra: [] };
+  if (n === 2) return { op: seats[0], sc: seats[1], ve: '', sy: '', extra: [] };
+  if (n === 3) return { op: seats[0], sc: seats[1], ve: seats[2], sy: null, extra: [] };
+  return { op: seats[0], sc: seats[1], ve: seats[2], sy: seats[3], extra: seats.slice(4) };
+}
+function roleNameFromSeat(seats, id) {
+  const R = rolesFromSeat(seats);
   if (R.op === id) return '操作員';
   if (R.sc === id) return R.sy === null ? '書吏兼彙整員' : '書吏';
   if (R.ve === id) return '典籍查核員';
   if (R.sy === id) return '彙整員';
   return '協作員';
 }
+function setRotMode(m) {
+  data.rotMode = m === 'fixed' ? 'fixed' : 'hybrid';
+  persist();
+  setRound(round, true);
+  if (document.getElementById('admin') && !document.getElementById('admin').classList.contains('hidden')) renderDraft();
+}
 function setRound(r, silent) {
   round = r;
   [1, 2, 3, 4].forEach(n => document.getElementById('rbtn-' + n).className =
     'px-3 py-2 rounded-xl cursor-pointer ' + (n === r ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'));
-  document.getElementById('round-desc').textContent = ROUND_TXT[r];
+  ['hybrid', 'fixed'].forEach(k => {
+    const b = document.getElementById('mbtn-' + k);
+    if (b) b.className = 'px-2.5 py-1 rounded-lg cursor-pointer ' + ((data.rotMode || 'hybrid') === k ? 'bg-emerald-400 text-slate-950 font-black' : 'text-slate-400 hover:text-slate-200');
+  });
+  const mTxt = (data.rotMode || 'hybrid') === 'hybrid' ? HYBRID_MOVE_TXT[r] : FIXED_MOVE_TXT[r];
+  document.getElementById('round-desc').innerHTML =
+    `<div>${esc(ROUND_TXT[r])}</div><div class="text-xs font-bold ${(data.rotMode || 'hybrid') === 'hybrid' && r > 1 ? 'text-emerald-300' : 'text-sky-300'}">${esc(mTxt)}</div>`;
   renderTable();
 }
 function renderTable() {
   const tb = document.getElementById('group-tbody');
   const has = data.groups.length > 0;
   document.getElementById('no-roster').classList.toggle('hidden', has);
-  document.getElementById('class-badge').textContent = data.cls ? `班級：${data.cls}｜${data.students.length} 人・${data.groups.length} 組` : '';
-  const G = has ? data.groups : Array.from({ length: data.gcount || 8 }, () => []);
+  const modeLbl = (data.rotMode || 'hybrid') === 'hybrid' ? '跨組調職＋順時針換工' : '原組純順時針換工';
+  document.getElementById('class-badge').textContent = data.cls ? `班級：${data.cls}｜${data.students.length} 人・${data.groups.length} 組｜${modeLbl}` : `模式：${modeLbl}`;
+  const baseG = has ? data.groups : Array.from({ length: data.gcount || 8 }, () => []);
+  const rounds = computeRounds(baseG);
+  const rd = rounds[round - 1];
+  const G = rd.groups;
   if (data.badges.length !== G.length) data.badges = G.map((_, i) => data.badges[i] || 0);
-  tb.innerHTML = G.map((members, gi) => {
-    const R = roles(members, round), st = station(gi, round), isA = st.startsWith('關卡A');
-    const nm = id => id ? `<span class="font-bold text-white">${esc(label(id))}</span>` : '<span class="text-slate-600">—</span>';
+  tb.innerHTML = G.map((seats, gi) => {
+    const R = rolesFromSeat(seats), st = station(gi, round), isA = st.startsWith('關卡A');
+    const mv = rd.movedFrom[gi] || {};
+    const nm = id => {
+      if (!id) return '<span class="text-slate-600">—</span>';
+      const tag = mv[id] ? `<div class="text-[11px] font-bold text-emerald-300 mt-0.5">🚚 自第${mv[id].from + 1}組(${mv[id].prevRole})調入</div>` : '';
+      return `<span class="font-bold text-white">${esc(label(id))}</span>${tag}`;
+    };
     const sy = R.sy === null ? '<span class="text-slate-400">（書吏兼）</span>' : nm(R.sy);
     const extra = R.extra.length ? `<div class="text-xs text-slate-400 mt-0.5">協作員：${R.extra.map(x => esc(label(x))).join('、')}</div>` : '';
     return `<tr class="hover:bg-slate-800/40">
@@ -516,7 +611,8 @@ function drawGroup(which) {
   if (!avail.length) { out.textContent = which ? `關卡 ${which} 的組別都抽過了` : '全部組別都抽過了，請按重置'; return; }
   const gi = avail[Math.floor(Math.random() * avail.length)];
   drawn.push(gi + 1);
-  const m = data.groups[gi] || [], R = roles(m, round);
+  const rd = computeRounds(data.groups.length ? data.groups : Array.from({ length: n }, () => []))[round - 1];
+  const R = rolesFromSeat(rd.groups[gi] || []);
   const who = R.sy ? label(R.sy) : (R.sc ? label(R.sc) : '彙整員');
   out.textContent = `🎉 請第 ${gi + 1} 組（${who}）發表！`;
   renderTable();
@@ -651,8 +747,21 @@ function conflictsIn(group) {
   data.avoid.forEach(([a, b]) => { if (set.has(a) && set.has(b)) { bad.add(a); bad.add(b); } });
   return bad;
 }
+function allRoundConflicts(baseGroups) {
+  const rounds = computeRounds(baseGroups);
+  const badIds = new Set(), badRounds = [];
+  rounds.forEach((rd, ri) => {
+    let hit = false;
+    rd.groups.forEach(gr => {
+      const b = conflictsIn(gr);
+      if (b.size) { hit = true; b.forEach(id => badIds.add(id)); }
+    });
+    if (hit) badRounds.push(ri + 1);
+  });
+  return { count: badIds.size + badRounds.length * (badIds.size ? 1 : 0), badIds, badRounds };
+}
 
-// ================= 亂數分組 =================
+// ================= 亂數分組（跨 4 輪防衝突最佳化） =================
 let draft = [], swapSel = null;
 function sizeHint() {
   const n = data.students.length, g = Math.max(2, Math.min(16, parseInt(document.getElementById('in-gcount').value || '8', 10)));
@@ -672,8 +781,7 @@ function randomGroups() {
   const deg = {}; data.avoid.forEach(([a, b]) => { deg[a] = (deg[a] || 0) + 1; deg[b] = (deg[b] || 0) + 1; });
   const enemies = id => data.avoid.filter(p => p.includes(id)).map(p => p[0] === id ? p[1] : p[0]);
   let best = null, bestBad = Infinity;
-  for (let attempt = 0; attempt < 600 && bestBad > 0; attempt++) {
-    // 衝突多的學生先排，每人放進「人數最少且沒有不想同組對象」的組
+  for (let attempt = 0; attempt < 800 && bestBad > 0; attempt++) {
     const order = shuffle(data.students.map(s => s.id)).sort((x, y) => (deg[y] || 0) - (deg[x] || 0));
     const groups = Array.from({ length: g }, () => []);
     order.forEach(id => {
@@ -686,23 +794,27 @@ function randomGroups() {
       const pick = shuffle(pool.filter(c => c.len === minLen))[0];
       groups[pick.i].push(id);
     });
-    const bad = groups.reduce((a, gr) => a + conflictsIn(gr).size, 0);
-    if (bad < bestBad) { bestBad = bad; best = groups; }
+    const shuffled = groups.map(gr => shuffle(gr));
+    const chk = allRoundConflicts(shuffled);
+    if (chk.count < bestBad) { bestBad = chk.count; best = shuffled; }
   }
-  draft = best.map(gr => shuffle(gr)); swapSel = null;
-  msg.innerHTML = bestBad === 0
-    ? '<span class="text-emerald-300">✅ 已亂數分組，所有「不要同一組」都已避開。滿意請按「確定使用」。</span>'
-    : '<span class="text-rose-300">⚠️ 條件太多，仍有學生同組（紅色），請手動互換或減少設定後再試。</span>';
+  draft = best; swapSel = null;
+  const chkFinal = allRoundConflicts(draft);
+  msg.innerHTML = chkFinal.count === 0
+    ? '<span class="text-emerald-300">✅ 已亂數分組，全 4 輪（含跨組調職後）所有「不要同一組」皆已避開！滿意請按「確定使用」。</span>'
+    : `<span class="text-rose-300">⚠️ 條件較多，第 ${chkFinal.badRounds.join('、')} 輪仍有衝突（紅色標示），可手動點兩人互換調整。</span>`;
   renderDraft();
 }
 function renderDraft() {
   const box = document.getElementById('draft');
   if (!draft.length) { box.innerHTML = '<div class="text-sm text-slate-500">尚未分組，請按「🎲 亂數分組」。</div>'; return; }
+  const chk = allRoundConflicts(draft);
+  const roleShort = ['操作員', '書吏', '查核員', '彙整員'];
   box.innerHTML = draft.map((gr, gi) => {
-    const bad = conflictsIn(gr);
-    return `<div class="p-3 rounded-xl bg-slate-950 border ${bad.size ? 'border-rose-500' : 'border-slate-800'}">
+    const hasBad = gr.some(id => chk.badIds.has(id));
+    return `<div class="p-3 rounded-xl bg-slate-950 border ${hasBad ? 'border-rose-500' : 'border-slate-800'}">
       <div class="flex justify-between text-sm font-black mb-2"><span class="text-amber-300">第 ${gi + 1} 組（${gi % 2 === 0 ? '單' : '雙'}數組）</span><span class="text-slate-400">${gr.length} 人</span></div>
-      <div class="flex flex-wrap gap-1.5">${gr.map(id => `<button onclick="pickSwap('${esc(id)}')" class="px-2.5 py-1.5 rounded-lg text-sm font-bold cursor-pointer ${bad.has(id) ? 'bg-rose-500/30 text-rose-100' : 'bg-slate-800 text-slate-100'} ${swapSel === id ? 'swap-sel' : ''}">${esc(label(id))}</button>`).join('')}</div>
+      <div class="flex flex-wrap gap-1.5">${gr.map((id, si) => `<button onclick="pickSwap('${esc(id)}')" class="px-2.5 py-1.5 rounded-lg text-sm font-bold cursor-pointer ${chk.badIds.has(id) ? 'bg-rose-500/30 text-rose-100' : 'bg-slate-800 text-slate-100'} ${swapSel === id ? 'swap-sel' : ''}">${esc(label(id))}<span class="text-[11px] font-normal text-amber-300/80 ml-1">${si < 4 ? (gr.length === 3 && si === 1 ? '書吏兼' : roleShort[si]) : '協作'}</span></button>`).join('')}</div>
     </div>`;
   }).join('');
 }
@@ -710,7 +822,12 @@ function pickSwap(id) {
   if (!swapSel) { swapSel = id; renderDraft(); return; }
   if (swapSel === id) { swapSel = null; renderDraft(); return; }
   const gi = draft.findIndex(g => g.includes(swapSel)), gj = draft.findIndex(g => g.includes(id));
-  if (gi === gj) { swapSel = id; renderDraft(); return; }
+  if (gi === gj) {
+    // 同組互換席位亦可調整第 1 輪初始角色（進而改變誰調組）
+    const ia = draft[gi].indexOf(swapSel), ib = draft[gi].indexOf(id);
+    draft[gi][ia] = id; draft[gi][ib] = swapSel;
+    swapSel = null; renderDraft(); return;
+  }
   draft[gi][draft[gi].indexOf(swapSel)] = id; draft[gj][draft[gj].indexOf(id)] = swapSel;
   swapSel = null; renderDraft();
 }
@@ -720,8 +837,8 @@ function saveDraft() {
   data.groups = draft.map(g => [...g]); data.gcount = data.groups.length;
   data.badges = data.groups.map(() => 0);
   persist(); resetDraw();
-  const bad = data.groups.reduce((a, gr) => a + conflictsIn(gr).size, 0);
-  msg.innerHTML = '<span class="text-emerald-300">✅ 已套用到輪轉看板。</span>' + (bad ? ' <span class="text-rose-300">（注意：仍有「不要同一組」的學生同組）</span>' : '');
+  const chk = allRoundConflicts(data.groups);
+  msg.innerHTML = '<span class="text-emerald-300">✅ 已套用到輪轉看板。</span>' + (chk.count ? ` <span class="text-rose-300">（注意：第 ${chk.badRounds.join('、')} 輪仍有「不要同一組」衝突）</span>` : '');
 }
 
 // ================= 匯出與備份 =================
@@ -732,13 +849,23 @@ function download(name, text, type) {
 }
 function exportCSV() {
   const q = v => `"${String(v).replace(/"/g, '""')}"`;
-  let csv = '﻿班級,組別,單雙組,座號,姓名,第1輪職務（第1節）,第2輪職務（第2節）,第3輪職務（第3節）,第4輪職務（第4節）,觀摩對象\n';
-  data.groups.forEach((g, gi) => g.forEach(id => {
+  const rounds = computeRounds(data.groups);
+  let csv = '\uFEFF班級,初始組別,座號,姓名,第1輪（組別｜關卡｜職務）,第2輪（組別｜關卡｜職務）,第3輪（組別｜關卡｜職務）,第4輪（組別｜關卡｜職務）,跨組調動紀錄,不重複職務數\n';
+  data.groups.forEach((initG, initGi) => initG.forEach(id => {
     const s = byId(id); if (!s) return;
-    csv += [q(data.cls), `第${gi + 1}組`, gi % 2 === 0 ? '單數組' : '雙數組', q(s.no), q(s.name),
-      ...[1, 2, 3, 4].map(r => roleNameOf(g, r, id)), `第${(gi + 1) % data.groups.length + 1}組`].join(',') + '\n';
+    const cells = [], moves = [], roleSet = new Set();
+    rounds.forEach((rd, ri) => {
+      const gi = rd.groups.findIndex(gr => gr.includes(id));
+      if (gi < 0) { cells.push('—'); return; }
+      const rName = roleNameFromSeat(rd.groups[gi], id);
+      roleSet.add(rName);
+      cells.push(`第${gi + 1}組｜${station(gi, ri + 1)}｜${rName}`);
+      const mv = rd.movedFrom[gi] && rd.movedFrom[gi][id];
+      if (mv) moves.push(`R${ri + 1}:第${mv.from + 1}組(${mv.prevRole})→第${gi + 1}組`);
+    });
+    csv += [q(data.cls), `第${initGi + 1}組`, q(s.no), q(s.name), ...cells.map(q), q(moves.join('；') || '全程留守原組'), roleSet.size].join(',') + '\n';
   }));
-  download(`古籍偵探事務所──阿克伯的斷案教室_${data.cls || '班級'}_分組與職務.csv`, csv, 'text/csv;charset=utf-8');
+  download(`古籍偵探事務所──阿克伯的斷案教室_${data.cls || '班級'}_跨組分組與四輪職務.csv`, csv, 'text/csv;charset=utf-8');
 }
 function exportJSON() { download(`輪轉工具備份_${data.cls || '班級'}.json`, JSON.stringify(data, null, 2), 'application/json'); }
 function importJSON(input) {
@@ -748,8 +875,8 @@ function importJSON(input) {
     try {
       const d = JSON.parse(rd.result);
       if (!Array.isArray(d.students)) throw new Error('格式不符');
-      data = Object.assign({ cls: '', students: [], avoid: [], groups: [], gcount: 8, badges: [] }, d);
-      persist(); showAdmin(); renderTable();
+      data = Object.assign({ cls: '', students: [], avoid: [], groups: [], gcount: 8, badges: [], rotMode: 'hybrid' }, d);
+      persist(); showAdmin(); setRound(round, true);
       document.getElementById('roster-msg').textContent = '✅ 已還原備份。';
     } catch (e) { document.getElementById('roster-msg').textContent = '⚠️ 這不是輪轉工具的備份檔。'; }
     input.value = '';
@@ -759,8 +886,8 @@ function importJSON(input) {
 function clearAll(ev) {
   const btn = ev.currentTarget || ev.target;
   if (btn.dataset.confirm !== '1') { btn.dataset.confirm = '1'; btn.textContent = '⚠️ 再按一次確定清除'; setTimeout(() => { btn.dataset.confirm = ''; btn.textContent = '🗑️ 清除名單與分組'; }, 4000); return; }
-  data = { cls: '', students: [], avoid: [], groups: [], gcount: 8, badges: [] };
-  persist(); showAdmin(); renderTable();
+  data = { cls: '', students: [], avoid: [], groups: [], gcount: 8, badges: [], rotMode: data.rotMode || 'hybrid' };
+  persist(); showAdmin(); setRound(round, true);
 }
 
 // ================= 啟動 =================

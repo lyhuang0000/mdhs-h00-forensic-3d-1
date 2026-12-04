@@ -365,7 +365,7 @@ const CASES = {
       {
         station: '第 5 案總結', phase: '論證', ws: '學習單 C-1、C-2',
         title: '雙文本比較、按語評析與五段判詞',
-        roles: ['協助核對火場數據與筆跡四習慣', '在自己的學習單 C-2 主筆判詞，用自己的手機拍照上傳【討論區・主題 2】', '核對「察某家號冤之情，據仇家放火之證」對偶結構', '主持畫廊走讀：觀摩他組判詞，每人寫下「我學到的一點」（不評分）'],
+        roles: ['協助核對火場數據與筆跡四習慣', '在自己的學習單 C-2 主筆判詞，用自己的手機拍照上傳【討論區・主題 2】', '核對「察某家號冤之情，據仇家放火之證」對偶結構', '主持畫廊走讀：觀摩他組判詞，每人寫下「我從他組學到的一點」（不評分）'],
         quote: '「察某家號冤之情，據仇家放火之證，情理、證驗灼然可見。」',
         body: `<div class="p-3 rounded-xl bg-orange-50 border border-orange-300 text-xs text-slate-700 leading-relaxed">
                  請完成第 5 案 <strong>C-2 五段式判詞（任選某家縱火案或謗書案，120–250 字）</strong>，拍照上傳至因材網課程包 <strong>【討論區分頁・主題 2】</strong>，再依輪轉工具的觀摩順序閱讀他組判詞（只觀摩、不評分）！
@@ -832,10 +832,10 @@ function sunDecision(good) {
 
 function inspectPellet(i) {
   const data = [
-    { name: '現場過丸', d: '1.62 cm', mat: '陶土', cut: '外殼與內核分層不同' },
-    { name: '囊中丸 1', d: '1.24 cm', mat: '石質', cut: '斷面均勻一致' },
-    { name: '囊中丸 2', d: '1.27 cm', mat: '石質', cut: '斷面均勻一致' },
-    { name: '囊中丸 3', d: '1.23 cm', mat: '石質', cut: '斷面均勻一致' }
+    { name: '現場過丸', d: '1.62 cm', mat: '暗紅陶土', cut: '分層顆粒、含氣孔（外殼與內核分層不同）' },
+    { name: '囊中丸 1', d: '1.24 cm', mat: '青灰石質', cut: '質地緻密均勻（斷面均勻一致）' },
+    { name: '囊中丸 2', d: '1.27 cm', mat: '青灰石質', cut: '質地緻密均勻（斷面均勻一致）' },
+    { name: '囊中丸 3', d: '1.23 cm', mat: '青灰石質', cut: '質地緻密均勻（斷面均勻一致）' }
   ][i];
   glow([pick.pellet[i]]);
   setActiveChip(i);
@@ -1007,7 +1007,7 @@ function renderQuiz(key) {
   box.innerHTML = `
     <div class="p-3 rounded-xl bg-amber-50 border-2 border-amber-400 space-y-1.5">
       <div class="font-black text-slate-900">📋 個人快測：請先填寫班級、座號、姓名（會印在結案證明上）</div>
-      <input id="quiz-name" type="text" maxlength="32" value="${escHtml(nameVal)}" placeholder="例：101 05 王小明" class="w-full rounded-lg border border-amber-300 px-3 py-2 text-slate-900 bg-white">
+      <input id="quiz-name" type="text" maxlength="32" value="${escHtml(nameVal)}" placeholder="例：404 05 王小明" class="w-full rounded-lg border border-amber-300 px-3 py-2 text-slate-900 bg-white">
     </div>` + qs.map((item, idx) => `
     <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5">
       <div class="font-bold text-slate-900">${item.q}</div>
