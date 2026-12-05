@@ -131,7 +131,10 @@
   <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-base font-black text-white">📋 分組、關卡、四職務與畫廊走讀觀摩順序</h2>
-      <button onclick="resetBadges()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer hide-on-proj">歸零徽章</button>
+      <div class="flex flex-wrap gap-2 hide-on-proj">
+        <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 text-xs font-bold cursor-pointer">💾 課後存檔(JSON)</button>
+        <button onclick="resetBadges()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">歸零徽章</button>
+      </div>
     </div>
     <div id="no-roster" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-400/40 text-sm text-amber-200">尚未分組。請按右上角「🔒 教師後台」匯入班級名單並按「🎲 亂數分組」。</div>
     <div class="overflow-x-auto">
@@ -867,7 +870,7 @@ function exportCSV() {
   }));
   download(`古籍偵探事務所──阿克伯的斷案教室_${data.cls || '班級'}_跨組分組與四輪職務.csv`, csv, 'text/csv;charset=utf-8');
 }
-function exportJSON() { download(`輪轉工具備份_${data.cls || '班級'}.json`, JSON.stringify(data, null, 2), 'application/json'); }
+function exportJSON() { download(`輪轉工具備份_${data.cls || '班級'}_第${round}輪.json`, JSON.stringify(data, null, 2), 'application/json'); }
 function importJSON(input) {
   const f = input.files && input.files[0]; if (!f) return;
   const rd = new FileReader();
